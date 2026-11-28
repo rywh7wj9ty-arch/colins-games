@@ -227,7 +227,7 @@ function renderVersionsNote(){
   const info=Q('#t-info'); if(!info)return;
   info.insertAdjacentHTML('beforeend',`<div class="card" id="verCard"><h2>Versions</h2>
    <p class="small muted">This is build 9 (10 Nov 2026): a plain-English breakdown of every assumption, accrual year by year to 12 February 2034, headline figures in both future £ and today’s money, and a “what changes the answer most” test.</p>
-   <p class="small">Previous version: <a href="v8/">build 8</a> (household, scenarios, cashflow, inflation dial, scheme-letter helper, share page, Quiet mode). That link keeps its own copy, including the encrypted vault.</p>
+   <p class="small">Previous version: <a href="../v8/">build 8</a> (household, scenarios, cashflow, inflation dial, scheme-letter helper, share page, Quiet mode). That link keeps its own copy, including the encrypted vault.</p>
   </div>`);
 }
 

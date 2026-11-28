@@ -2,16 +2,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1020">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Pension">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><title>Pension Tracker</title><link rel="stylesheet" href="style.css?v=14"><link rel="stylesheet" href="p10.css?v=2"></head><body>
-<div id="gate" class="lock"><form class="lockbox" onsubmit="return false">
- <div class="logo">£</div><h1>Pension Tracker</h1><p class="muted">Private &middot; enter your code</p>
- <input id="pw" type="password" autocomplete="current-password" placeholder="Code">
- <button id="openBtn" class="btn">Open</button><p id="gateErr" class="err"></p></form></div>
-<div id="app" style="display:none">
-<header><h1>Pension Tracker</h1><div class="muted small" id="sub"></div></header>
-<nav class="tabs"><button data-t="ov" class="on">Overview</button><button data-t="hist">History</button><button data-t="proj">At 57</button><button data-t="tsla">Tesla shares</button><button data-t="total">Total income</button><button data-t="whatif">What-if</button><button data-t="caroline">Caroline</button><button data-t="info">Notes</button></nav>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<title>Pension Tracker</title><link rel="stylesheet" href="app.css?v=11.1"></head><body>
+<div id="gate" class="lock"><form class="lockbox" id="gateForm">
+ <div class="logo">£</div><h1>Pension Tracker</h1><p class="muted small">Private · build 11 · enter your code</p>
+ <input id="pw" type="password" autocomplete="current-password" placeholder="Code" aria-label="Passcode">
+ <button id="openBtn" class="btn" type="submit">Open</button><p id="gateErr" class="err small"></p></form></div>
+<div id="app" hidden>
+<header><h1 id="ttl">Your retirement</h1>
+ <div class="seg" id="segReal" role="group" aria-label="Money view"><button data-real="1">Today’s £</button><button data-real="0">Future £</button></div></header>
 <main>
-<section id="t-ov"></section><section id="t-hist" hidden></section><section id="t-proj" hidden></section><section id="t-tsla" hidden></section><section id="t-total" hidden></section><section id="t-whatif" hidden></section><section id="t-caroline" hidden></section><section id="t-info" hidden></section>
-</main><footer class="muted small">Not financial advice. Figures from your scheme statements (2016–2025) as extracted in your Grok thread. <a href="#" id="closeBtn">Close</a></footer>
-</div>
-<script src="data/vault.js?v=1"></script><script src="app.js?v=4"></script><script src="ext.js?v=2"></script><script src="tax.js?v=2"></script><script src="charts.js?v=1"></script><script src="total.js?v=3"></script><script src="v2.js?v=1"></script><script src="r2.js?v=3"></script><script src="r4.js?v=1"></script><script src="r5.js?v=3"></script><script src="r6.js?v=2"></script><script src="r7.js?v=1"></script><script src="keep.js?v=5"></script><script src="r8.js?v=3"></script></body></html>
+<section id="s-home"></section><section id="s-decide" hidden></section><section id="s-time" hidden></section><section id="s-rec" hidden></section><section id="s-notes" hidden></section>
+<p class="foot">Estimates, not financial advice. Build 11 · <a href="v10/">build 10</a> · <a href="v9/">build 9</a> · <a href="#" id="lockBtn">Lock</a></p>
+</main>
+<nav class="bn" id="bn">
+ <button data-s="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+ <button data-s="decide"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Decide</button>
+ <button data-s="time"><svg viewBox="0 0 24 24"><path d="M4 20V10M9 20V6M14 20v-8M19 20V4"/></svg>Timeline</button>
+ <button data-s="rec"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Records</button>
+ <button data-s="notes"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>To-do</button>
+</nav></div>
+<script src="data/vault.js?v=1"></script><script src="model.js?v=11.1"></script><script src="app.js?v=11.1"></script></body></html>
