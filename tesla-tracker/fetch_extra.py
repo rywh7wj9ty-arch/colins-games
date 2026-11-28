@@ -1,5 +1,7 @@
 # Writes public market data only: data/history.json (daily OHLC for TSLA, closes for SPY/FX), data/news.json (headlines, earnings, analyst targets)
-import json,sys,time,re,os,urllib.request,urllib.parse,http.cookiejar,html,email.utils
+import json,sys,time,re,os,urllib.request,urllib.parse,http.cookiejar,html,email.utils,datetime as dt
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import nyse
 out=sys.argv[1] if len(sys.argv)>1 else 'tesla-tracker/data'
 UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36'}
 cj=http.cookiejar.CookieJar();op=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
@@ -44,6 +46,20 @@ if os.path.exists(oldp):
   except Exception as e:
     print('hist merge',e,file=sys.stderr)
 if hist.get('TSLA') and len(hist['TSLA'][0])>2: hist['source']='Yahoo Finance daily OHLC'
+# Build 12 accuracy: one row per NY trading date (Yahoo sometimes repeats today's bar with a live timestamp),
+# and flag today's bar as provisional while the regular session is still running.
+def nyd(t): return dt.datetime.fromtimestamp(t,nyse.NY).date().isoformat()
+for k in ('TSLA','SPY'):
+  if hist.get(k):
+    seen={}
+    for r in hist[k]: seen[nyd(r[0])]=r
+    hist[k]=[seen[d] for d in sorted(seen)]
+hist.pop('provisional',None)
+st,td=nyse.session()
+if hist.get('TSLA') and st in ('PRE','REGULAR') and nyd(hist['TSLA'][-1][0])==td.isoformat():
+  hist['provisional']=td.isoformat()
+hist['splits']=[['2020-08-31',5],['2022-08-25',3]]
+hist['note']='Prices are split-adjusted (5:1 on 31 Aug 2020, 3:1 on 25 Aug 2022). USDGBP = GBP per 1 USD, Yahoo daily close.'
 if 'TSLA' in hist: json.dump(hist,open(oldp,'w'),separators=(',',':'))
 def rss(u,n=12):
   b=g(u).decode('utf-8','ignore');items=[]
@@ -71,8 +87,8 @@ try:
   except Exception:pass
   c=g('https://query1.finance.yahoo.com/v1/test/getcrumb').decode()
   r=json.loads(g(f'https://query2.finance.yahoo.com/v10/finance/quoteSummary/TSLA?modules=calendarEvents,financialData&crumb={urllib.parse.quote(c)}'))['quoteSummary']['result'][0]
-  ed=[x['raw'] for x in r['calendarEvents']['earnings'].get('earningsDate',[])]
-  news['earnings']={'dates':ed,'source':'Yahoo Finance','asOf':int(time.time())}
+  ce=r['calendarEvents']['earnings'];ed=[x['raw'] for x in ce.get('earningsDate',[])]
+  news['earnings']={'dates':ed,'estimate':ce.get('isEarningsDateEstimate',True),'source':'Yahoo Finance','asOf':int(time.time())}
   f=r['financialData'];v=lambda k:(f.get(k) or {}).get('raw')
   if v('targetMeanPrice'):news['analysts']={'mean':v('targetMeanPrice'),'high':v('targetHighPrice'),'low':v('targetLowPrice'),'median':v('targetMedianPrice'),'count':v('numberOfAnalystOpinions'),'rec':f.get('recommendationKey'),'source':'Yahoo Finance','asOf':int(time.time())}
 except Exception as e:print('qs',e,file=sys.stderr)
