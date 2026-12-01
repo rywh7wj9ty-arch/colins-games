@@ -3,19 +3,22 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b1020">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="TSLA Shares">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/icon-192.png">
-<title>Tesla Shares Tracker</title><link rel="stylesheet" href="app.css?v=12.0"></head><body>
+<title>Tesla Shares Tracker</title><link rel="stylesheet" href="app.css?v=12.1"></head><body>
 <div id="gate" class="lock"><form class="lockbox" id="gateForm">
- <div class="logo t">T</div><h1>Tesla Shares</h1><p class="muted small">Private · build 12 · enter your code</p>
+ <div class="logo t">T</div><h1>Tesla Shares</h1><p class="muted small" id="gateMsg">Private · build 12.1 · enter your code</p>
+ <button id="fidUnlock" class="btn" type="button" hidden>Unlock with Face ID</button>
  <input id="pw" type="password" autocomplete="current-password" placeholder="Code" aria-label="Passcode">
- <label class="tog small" style="justify-content:center"><input type="checkbox" id="remember" checked> Keep unlocked on this phone</label>
- <button id="openBtn" class="btn" type="submit">Open</button><p id="gateErr" class="err small"></p></form></div>
+ <button id="openBtn" class="btn" type="submit">Open with code</button><p id="gateErr" class="err small"></p></form></div>
+<div id="fidAsk" class="lock" hidden><div class="lockbox"><div class="logo t">T</div><h1>Use Face ID?</h1>
+ <p class="muted small">Open the tracker with Face ID (or Touch ID) on this device. If it doesn’t work, you can always type your code.</p>
+ <button id="fidYes" class="btn" type="button">Turn on Face ID</button><p></p><button id="fidNo" class="btn2" type="button">Not now</button><p id="fidErr" class="err small"></p></div></div>
 <div id="app" hidden>
 <header><h1 id="ttl">Tesla shares</h1>
  <div class="seg sm" id="segWho" role="group" aria-label="Whose shares"><button data-who="all" class="on">Both</button><button data-who="Colin">Colin</button><button data-who="Caroline">Caroline</button></div>
  <button class="btn2" id="refreshBtn" aria-label="Refresh prices" style="padding:7px 10px">⟳</button></header>
 <main>
 <section id="s-today"></section><section id="s-charts" hidden></section><section id="s-cal" hidden></section><section id="s-plan" hidden></section><section id="s-rec" hidden></section>
-<p class="foot">Not financial advice. Build 12 · <a href="v11/">build 11</a> · <a href="v10/">build 10</a> · <a href="../pension-tracker/">Pension tracker</a> · <a href="#" id="hideBtn">Hide £</a> · <a href="#" id="lockBtn">Lock</a></p>
+<p class="foot">Not financial advice. Build 12 · <a href="v11/">build 11</a> · <a href="v10/">build 10</a> · <a href="../pension-tracker/">Pension tracker</a> · <a href="#" id="hideBtn">Hide £</a> · <a href="#" id="fidBtn">Face ID</a> · <a href="#" id="lockBtn">Lock</a></p>
 </main>
 <nav class="bn" id="bn">
  <button data-s="today" class="on"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Today</button>
@@ -25,4 +28,4 @@
  <button data-s="rec"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Records</button>
 </nav></div>
 <div id="tip" class="tip" hidden></div>
-<script src="data/vault.js?v=12"></script><script src="model.js?v=12.0"></script><script src="app.js?v=12.0"></script></body></html>
+<script src="data/vault.js?v=12"></script><script src="model.js?v=12.0"></script><script src="app.js?v=12.1"></script></body></html>

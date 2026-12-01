@@ -50,15 +50,41 @@ async function openLocal(pass){const raw=localStorage.getItem('tsla12');const o=
 let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(async()=>{if(!KEY)return;const iv=crypto.getRandomValues(new Uint8Array(12));
  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,new TextEncoder().encode(JSON.stringify(ST)));
  localStorage.setItem('tsla12',JSON.stringify({v:1,salt:KEY.salt,iv:tob64(iv),ct:tob64(ct)}))},250)}
-/* "keep unlocked": a random non-extractable device key lives in IndexedDB; only the passcode encrypted with it is stored */
+/* Face ID lock (WebAuthn platform passkey). The code itself never leaves this device.
+   After a code unlock, the code is wrapped (AES-GCM) and stored with the passkey id.
+   Preferred: the wrap key comes from the passkey's PRF output, so only a real Face ID check can produce it.
+   Fallback (no PRF support): the wrap key is a non-extractable device key in IndexedDB, released only after
+   a Face ID assertion with user verification - a device-local gate. */
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('tsla12',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 async function idbGet(k){const db=await idb();return new Promise(r=>{const q=db.transaction('k').objectStore('k').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}
 async function idbPut(k,v){const db=await idb();return new Promise(r=>{const t=db.transaction('k','readwrite');t.objectStore('k').put(v,k);t.oncomplete=()=>r(true);t.onerror=()=>r(false)})}
-async function remember(pass){try{let k=await idbGet('dev');if(!k){k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await idbPut('dev',k)}
- const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(pass));localStorage.setItem('tsla12.dev',JSON.stringify({iv:tob64(iv),ct:tob64(ct)}))}catch(e){}}
-async function recall(){try{const o=JSON.parse(localStorage.getItem('tsla12.dev')||'null');if(!o)return null;const k=await idbGet('dev');if(!k)return null;
- return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(o.iv)},k,b64(o.ct)))}catch(e){return null}}
 function forget(){localStorage.removeItem('tsla12.dev')}
+const FIDK='tsla12.fid',rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const fidGet=()=>{try{return JSON.parse(localStorage.getItem(FIDK)||'null')}catch(e){return null}};
+async function fidOK(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+async function prfKey(out){const km=await crypto.subtle.importKey('raw',out,'HKDF',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new TextEncoder().encode('tsla12-faceid'),info:new Uint8Array(0)},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function devKey(){let k=await idbGet('dev');if(!k){k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await idbPut('dev',k)}return k}
+async function fidWrap(o,pass,prfOut){const k=prfOut?await prfKey(prfOut):await devKey();const iv=rnd(12);
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(pass));
+ Object.assign(o,{mode:prfOut?'prf':'dev',iv:tob64(iv),ct:tob64(ct)});localStorage.setItem(FIDK,JSON.stringify(o))}
+function uvOK(cred){try{const f=new Uint8Array(cred.response.authenticatorData)[32];return (f&1)&&(f&4)}catch(e){return false}}
+async function fidAssert(o){const cred=await navigator.credentials.get({publicKey:{challenge:rnd(32),rpId:location.hostname,timeout:60000,userVerification:'required',
+  allowCredentials:[{type:'public-key',id:b64(o.id),transports:['internal','hybrid']}],extensions:{prf:{eval:{first:b64(o.salt)}}}}});
+ if(!cred||!uvOK(cred))throw new Error('Face ID not verified');const r=cred.getClientExtensionResults&&cred.getClientExtensionResults();
+ return r&&r.prf&&r.prf.results&&r.prf.results.first||null}
+async function fidSetup(pass){const salt=rnd(32);
+ const cred=await navigator.credentials.create({publicKey:{rp:{name:'Tesla Shares',id:location.hostname},user:{id:rnd(16),name:'Tesla Shares',displayName:'Tesla Shares tracker'},
+  challenge:rnd(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],timeout:60000,attestation:'none',
+  authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},extensions:{prf:{eval:{first:salt}}}}});
+ if(!cred)throw new Error('No passkey');const r=cred.getClientExtensionResults&&cred.getClientExtensionResults();
+ const out=r&&r.prf&&r.prf.results&&r.prf.results.first||null;
+ await fidWrap({id:tob64(cred.rawId),salt:tob64(salt)},pass,out)}
+async function fidUnlock(){const o=fidGet();if(!o)throw new Error('no face id');const out=await fidAssert(o);
+ let pass;if(o.mode==='prf'){if(!out)throw new Error('PRF missing');pass=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(o.iv)},await prfKey(out),b64(o.ct)))}
+ else{pass=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(o.iv)},await devKey(),b64(o.ct)));if(out)await fidWrap(o,pass,out)}
+ return pass}
+function fidOff(){localStorage.removeItem(FIDK)}
 
 /* ---------- holdings ---------- */
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -369,7 +395,9 @@ function bind(){
  Q$('#bn').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.s)};
  Q$('#segWho').onclick=e=>{const b=e.target.closest('button');if(b){WHO=b.dataset.who;render()}};
  Q$('#refreshBtn').onclick=async()=>{toast('Refreshing prices…');await loadAll(false);render();toast(LQ&&LQ.srcK==='cnbc'?'Live price updated':'Live quote unavailable — using the feed')};
- Q$('#lockBtn').onclick=e=>{e.preventDefault();forget();location.reload()};
+ Q$('#lockBtn').onclick=e=>{e.preventDefault();location.reload()};
+ Q$('#fidBtn').textContent=fidGet()?'Face ID: on':'Face ID: off';
+ Q$('#fidBtn').onclick=async e=>{e.preventDefault();if(fidGet()){if(confirm('Turn off Face ID on this device? You’ll type your code to open.')){fidOff();Q$('#fidBtn').textContent='Face ID: off'}}else if(await fidOK()){Q$('#fidAsk').hidden=false}else toast('Face ID isn’t available in this browser')};
  Q$('#hideBtn').onclick=e=>{e.preventDefault();document.body.classList.toggle('hide');localStorage.setItem('tsla12.hide',document.body.classList.contains('hide')?'1':'')};
  document.addEventListener('click',e=>{const t=e.target;let b;
   if((b=t.closest('[data-go]'))){e.preventDefault();go(b.dataset.go);return}
@@ -408,13 +436,27 @@ function bind(){
   if(t.dataset.type&&(f=findAcct(t.dataset.type))){ensureEdit();f.a.type=t.value;save();render();return}});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-loadedAt>60e3)loadAll(false).then(render)});
  setInterval(()=>{if(document.hidden)return;const s=TM.session(Date.now()).state;const age=Date.now()-loadedAt;if((s!=='CLOSED'&&age>60e3)||age>600e3)loadAll(false).then(render);else render()},30e3)}
-async function enter(pass,fromRemember){V0=await openVault(pass);PASS=null;await openLocal(pass);
+let UNLOCKED=false,CURPASS=null;
+async function enter(pass,viaFace){V0=await openVault(pass);PASS=null;await openLocal(pass);forget();
  if(!ST.people||(!ST.edited&&ST.vsig!==vsig())){const imp=!ST.people&&!ST.imp11Done?import11():null;ST.imp11Done=true;
   if(imp){ST.people=imp;ST.edited=true;ST.imported='Brought across the holdings and buys you’d edited in build 11 on this phone.'}else{ST.people=vaultPeople();ST.edited=false}ST.vsig=vsig();save()}
- if(!fromRemember&&Q$('#remember').checked)await remember(pass);if(!Q$('#remember').checked)forget();
- Q$('#gate').hidden=true;Q$('#app').hidden=false;if(localStorage.getItem('tsla12.hide'))document.body.classList.add('hide');bind();
+ UNLOCKED=true;CURPASS=pass;if(ST.imp11Done)setTimeout(()=>{if(localStorage.getItem('tsla12'))['tslaTracker.s2','tslaTracker.s2.seed','tslaTracker.v1','tslaTracker.v1.seed'].forEach(k=>localStorage.removeItem(k))},3000);Q$('#gate').hidden=true;Q$('#pw').value='';Q$('#app').hidden=false;if(localStorage.getItem('tsla12.hide'))document.body.classList.add('hide');bind();
+ if(!viaFace&&!fidGet()&&!localStorage.getItem('tsla12.fidNo')&&await fidOK())Q$('#fidAsk').hidden=false
  renderToday();await loadAll(true);render()}
+Q$('#fidYes').onclick=async()=>{Q$('#fidErr').textContent='';const p=CURPASS;if(!p){Q$('#fidErr').textContent='Lock and open with your code first, then turn Face ID on.';return}
+ try{await fidSetup(p);Q$('#fidAsk').hidden=true;const b=Q$('#fidBtn');if(b)b.textContent='Face ID: on';toast('Face ID is on for this device')}catch(e){console.warn(e);Q$('#fidErr').textContent='Face ID wasn’t set up ('+(e.name||'error')+'). You can try again or choose Not now.'}};
+Q$('#fidNo').onclick=()=>{localStorage.setItem('tsla12.fidNo','1');Q$('#fidAsk').hidden=true;toast('You can turn on Face ID later from the link at the bottom')};
 Q$('#gateForm').addEventListener('submit',async e=>{e.preventDefault();const p=Q$('#pw').value;Q$('#gateErr').textContent='';Q$('#openBtn').textContent='Opening…';
- try{await enter(p,false)}catch(err){console.warn(err);Q$('#gateErr').textContent=V0?'Couldn’t load prices — check your connection and try again.':'That code didn’t work.';Q$('#openBtn').textContent='Open'}});
-(async()=>{const p=await recall();if(p){try{await enter(p,true)}catch(e){forget()}}})();
+ try{await enter(p,false)}catch(err){console.warn(err);Q$('#gateErr').textContent=V0?'Couldn’t load prices — check your connection and try again.':'That code didn’t work.';Q$('#openBtn').textContent='Open with code'}});
+async function tryFace(auto){const b=Q$('#fidUnlock');Q$('#gateErr').textContent='';b.textContent='Checking Face ID…';
+ try{const p=await fidUnlock();await enter(p,true)}catch(e){console.warn(e);b.textContent='Unlock with Face ID';
+  if(V0){Q$('#gateErr').textContent='Couldn’t load prices — check your connection and try again.';return}
+  if(auto&&e&&e.name==='NotAllowedError'){Q$('#gateErr').textContent='';Q$('#gateMsg').textContent='Tap Unlock with Face ID, or enter your code';return}
+  Q$('#gateErr').textContent=e&&e.name==='OperationError'?'Face ID needs setting up again — enter your code.':'Face ID didn’t work — enter your code.';
+  if(e&&e.name==='OperationError')fidOff();Q$('#pw').focus()}}
+Q$('#fidUnlock').onclick=()=>tryFace(false);
+/* re-lock: every fresh open starts locked; also lock after 5 minutes in the background or when restored from the back/forward cache */
+let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(UNLOCKED&&hidAt&&Date.now()-hidAt>300e3)location.reload()});
+window.addEventListener('pageshow',e=>{if(e.persisted&&UNLOCKED)location.reload()});
+(async()=>{forget();if(fidGet()&&await fidOK()){Q$('#fidUnlock').hidden=false;Q$('#gateMsg').textContent='Private · build 12.1 · Face ID or your code';tryFace(true)}})();
 window.__tt12={get R(){return R},get S(){return S},get FX(){return FX},get LQ(){return LQ},TM,val,PEOPLE,get ses(){return ses}};
