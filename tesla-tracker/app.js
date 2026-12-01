@@ -107,10 +107,12 @@ async function cnbc(){const j=await jget('https://quote.cnbc.com/quote-html-webs
  const q={src:'CNBC (real-time)',srcK:'cnbc',regLast:nn(c.last),regDate:(c.last_time||'').slice(0,10),regTime:isoT(c.last_time),prevClose:nn(c.previous_day_closing),open:c.open?nn(c.open):null,high:c.high?nn(c.high):null,low:c.low?nn(c.low):null,volume:c.volume?Math.round(nn(c.volume)):null,at:Date.now(),earn:(c.EventData||{}).next_earnings_date||''};
  const x=c.ExtendedMktQuote;if(x&&x.last)q.ext={type:/PRE/.test(x.type)?'PRE':'POST',price:nn(x.last),date:(x.last_time||'').slice(0,10),time:isoT(x.last_time)};return q}
 function feedQuote(){const q=F&&F.quote;if(!q)return null;return{src:`${q.source} via GitHub feed`,srcK:'feed',regLast:q.regLast,regDate:q.regDate,regTime:q.regTime?q.regTime*1000:null,prevClose:q.prevClose,open:q.open,high:q.high,low:q.low,volume:q.volume,ext:q.ext?Object.assign({},q.ext,{time:q.ext.time?q.ext.time*1000:null}):null,at:q.fetched*1000,earn:q.nextEarnings||''}}
-async function liveFx(){try{const r=await fetch('https://scanner.tradingview.com/forex/scan',{method:'POST',headers:{'Content-Type':'text/plain'},cache:'no-store',body:JSON.stringify({symbols:{tickers:['FX_IDC:USDGBP']},columns:['close']})});
+async function fxRaw(){try{const r=await fetch('https://scanner.tradingview.com/forex/scan',{method:'POST',headers:{'Content-Type':'text/plain'},cache:'no-store',body:JSON.stringify({symbols:{tickers:['FX_IDC:USDGBP']},columns:['close']})});
   const v=(await r.json()).data[0].d[0];if(v>0.4&&v<1.2)return{rate:v,time:Date.now(),src:'TradingView (ICE), live',k:'tv'}}catch(e){}
  if(F&&F.fx&&F.fx.rate)return{rate:F.fx.rate,time:(F.fx.time||F.updated)*1000,src:'Yahoo Finance GBP=X via GitHub feed',k:'yfx'};
  try{const j=await jget('https://api.frankfurter.dev/v1/latest?base=USD&symbols=GBP');return{rate:j.rates.GBP,time:Date.parse(j.date+'T15:00:00Z'),src:'ECB reference rate ('+dL(j.date)+')',k:'ecb',daily:true}}catch(e){}
+ try{const j=await jget('https://open.er-api.com/v6/latest/USD');if(j.rates&&j.rates.GBP)return{rate:j.rates.GBP,time:j.time_last_update_unix*1000,src:'open.er-api.com daily rate',k:'er',daily:true}}catch(e){}
+ const c=fxCache();if(c)return Object.assign(c,{src:'saved rate from '+ukD(c.time)+' '+ukT(c.time)+' UK (offline)',k:'cache'});
  const l=S&&S.fx[S.fx.length-1];return l?{rate:l[1],time:Date.parse(l[0]+'T22:00:00Z'),src:'Yahoo daily close '+dL(l[0]),k:'yfx',daily:true}:{rate:0.76,time:0,src:'fallback',k:'none'}}
 async function loadAll(first){const t=Date.now();loadErr='';
  const [h,f,n,e]=await Promise.allSettled([first||!H?jget('data/history.json?t='+t):Promise.resolve(H),jget('data/tsla.json?t='+t),jget('data/news.json?t='+t),first||!E?jget('data/events.json?t='+t):Promise.resolve(E)]);
@@ -121,6 +123,13 @@ async function loadAll(first){const t=Date.now();loadErr='';
 function compute(){ses=TM.session(Date.now());if(!S||!S.rows.length)return;TM.overlay(S,LQ,ses);R=TM.resolve(S,LQ,ses)}
 const fxOn=ds=>TM.lookup(S.fx,ds)||FX.rate;
 const val=(people,px=R.px,fx=FX.rate)=>TM.value(people,px,fx,fxOn);
+
+const fxCache=()=>{try{const c=JSON.parse(localStorage.getItem('tsla12.fx')||'null');return c&&c.rate>0.4&&c.rate<1.2?c:null}catch(e){return null}};
+async function liveFx(){const f=await fxRaw();if(['tv','ecb','er','yfx'].includes(f.k)&&f.time)try{localStorage.setItem('tsla12.fx',JSON.stringify({rate:f.rate,time:f.time,src:f.src}))}catch(e){}return f}
+/* £/$ display choice for money figures on Today (per device) */
+let CUR=localStorage.getItem('tsla12.cur')==='usd'?'usd':'gbp';
+const curSeg=()=>`<div class="seg sm curseg" role="group" aria-label="Currency"><button data-cur="gbp" class="${CUR==='gbp'?'on':''}">£</button><button data-cur="usd" class="${CUR==='usd'?'on':''}">$</button></div>`;
+const fxAsOf=()=>`£1 = $${(1/FX.rate).toFixed(4)} · ${esc(FX.src)}${FX.daily||!FX.time?'':', '+ukT(FX.time)+' UK'}`;
 
 /* ---------- Today ---------- */
 function sessionText(){const s=ses;const st=s.state;let lab,dot;
@@ -140,9 +149,10 @@ function renderToday(){const el=Q$('#s-today');if(!R){el.innerHTML=`<div class="
  const sc=scope(),V=val(sc),all=val(PEOPLE()),T=V.tot,fx=FX.rate;const st=sessionText();
  const dayG=T.shares*R.chg*fx;const baseLab=R.state==='PRE'?`${dL(R.baseDate)} close`:`${dL(R.baseDate)} close`;
  const hits=alertHits();
- let h=`<div class="card hero"><div class="eyebrow">${esc(whoName())} · worth now</div>
- <div class="big">${A(gbp(T.value))}</div>
- <div class="answer">${R.state==='CLOSED'?'Last session':'Today'}: <b class="${cls(dayG)}">${A(sgbp(dayG))}</b> <span class="${cls(R.pct)}">(${pct(R.pct)})</span> <span class="muted small">vs ${baseLab}</span></div>
+ const U=CUR==='usd',M=(g,d)=>U?usd(g/fx,d??0):gbp(g,d),SM=(g,d)=>U?susd(g/fx,d??0):sgbp(g,d);
+ let h=`<div class="card hero"><div class="mhd"><div class="eyebrow">${esc(whoName())} · worth now</div>${curSeg()}</div>
+ <div class="big">${A(M(T.value))}</div>
+ <div class="answer">${R.state==='CLOSED'?'Last session':'Today'}: <b class="${cls(dayG)}">${A(SM(dayG))}</b> <span class="${cls(R.pct)}">(${pct(R.pct)})</span> <span class="muted small">vs ${baseLab}</span></div>
  <div class="status"><span class="dot ${st.dot}"></span><span>${esc(st.lab)}</span></div>
  <div class="pxline" style="margin-top:4px"><span class="px">${usd(R.px)}</span><span class="${cls(R.chg)}"><b>${susd(R.chg)}</b> (${pct(R.pct)})</span></div>
  <div class="muted small">${esc(priceWhen())} · previous close ${usd(R.base)} (${dL(R.baseDate)}) · ${esc(R.src)}</div>`;
@@ -150,23 +160,28 @@ function renderToday(){const el=Q$('#s-today');if(!R){el.innerHTML=`<div class="
  if(R.afterLine)h+=`<div class="small muted" style="margin-top:4px">After-hours last ${usd(R.afterLine.px)} (${pct(R.afterLine.chg)}) — not counted until the next session.</div>`;
  h+=`<div class="small muted" style="margin-top:4px">${esc(nextText())}</div>`;
  if(ses.gap!==5)h+=`<div class="note small">Clock-change week: the US and UK are ${ses.gap} hours apart, so the US market opens at ${ukT(TM.zoned(ses.today,9,30,'America/New_York'))} UK this week.</div>`;
- if(WHO==='all')h+=`<div class="ppl">${all.people.map(p=>{const g=p.shares*R.chg*fx;return`<button data-who="${esc(p.name)}"><span>${esc(p.name)} · ${+p.shares.toFixed(2)} shares</span><b>${A(gbp(p.value))}</b><i class="${cls(g)}">${A(sgbp(g))} ${R.state==='CLOSED'?'last session':'today'}</i></button>`}).join('')}</div>`;
+ if(WHO==='all')h+=`<div class="ppl">${all.people.map(p=>{const g=p.shares*R.chg*fx;return`<button data-who="${esc(p.name)}"><span>${esc(p.name)} · ${+p.shares.toFixed(2)} shares</span><b>${A(M(p.value))}</b><i class="${cls(g)}">${A(SM(g))} ${R.state==='CLOSED'?'last session':'today'}</i></button>`}).join('')}</div>`;
  h+=`<div class="small muted" style="margin-top:10px">$1 = £${fx.toFixed(4)} (£1 = $${(1/fx).toFixed(4)}) · ${esc(FX.src)}${FX.daily?'':' · '+ukT(FX.time)+' UK'}</div></div>`;
  h+=staleNote();
  if(hits.length)h+=`<div class="banner">🔔 Alert: TSLA at ${usd(R.px)} ${hits.join(' and ')}.</div>`;
- // gain since bought
+ // gain since bought (choice of £ or $)
  const gu=T.gainUsd/T.costUsd;
- h+=`<div class="card"><h2>Gain since you bought</h2>
- <div class="rowx"><span>Paid (dollars)</span><b>${A(usd(T.costUsd,0))} <span class="muted small">avg ${usd(T.avgUsd)}</span></b></div>
- <div class="rowx"><span>Worth (dollars)</span><b>${A(usd(T.valueUsd,0))}</b></div>
- <div class="rowx"><span>Gain in dollars</span><b class="${cls(T.gainUsd)}">${A(susd(T.gainUsd,0))} (${pct(gu,1)})</b></div>`;
- if(T.known){h+=`<div class="rowx"><span>Paid in pounds ${T.est?'<span class="tag">estimate</span>':'<span class="tag ok">your figure</span>'}</span><b>${A(gbp(T.costGbp))}</b></div>
- <div class="rowx"><span>Gain in pounds</span><b class="${cls(T.gainGbp)}">${A(sgbp(T.gainGbp))} (${pct(T.gainGbp/T.costGbp,1)})</b></div>
+ h+=`<div class="card"><div class="mhd"><h2>Gain since you bought</h2>${curSeg()}</div>`;
+ if(U){h+=`<div class="rowx"><span>Paid</span><b>${A(usd(T.costUsd,0))} <span class="muted small">avg ${usd(T.avgUsd)}</span></b></div>
+ <div class="rowx"><span>Worth now</span><b>${A(usd(T.valueUsd,0))}</b></div>
+ <div class="rowx"><span>Gain</span><b class="${cls(T.gainUsd)}">${A(susd(T.gainUsd,0))} (${pct(gu,1)})</b></div>
+ <p class="muted tiny" style="margin:8px 0 0">In dollars: today’s share price against your average buy price. The pound/dollar rate doesn’t affect this figure.</p>`}
+ else if(T.known){h+=`<div class="rowx"><span>Paid ${T.est?'<span class="tag">estimate</span>':'<span class="tag ok">your figure</span>'}</span><b>${A(gbp(T.costGbp))}</b></div>
+ <div class="rowx"><span>Worth now</span><b>${A(gbp(T.value))}</b></div>
+ <div class="rowx"><span>Gain</span><b class="${cls(T.gainGbp)}">${A(sgbp(T.gainGbp))} (${pct(T.gainGbp/T.costGbp,1)})</b></div>
  <div class="rowx"><span>…from the share price</span><b class="${cls(T.priceEffect)}">${A(sgbp(T.priceEffect))}</b></div>
- <div class="rowx"><span>…from the pound/dollar rate</span><b class="${cls(T.fxEffect)}">${A(sgbp(T.fxEffect))}</b></div>`}
- else h+=`<div class="rowx"><span>Gain in pounds <span class="tag">at today’s rate</span></span><b class="${cls(T.gainAtToday)}">${A(sgbp(T.gainAtToday))}</b></div>
- <p class="muted small" style="margin:8px 0 0">What you paid in pounds isn’t recorded, so the pound’s effect can’t be split out yet. Add the “£ paid in” figure from Moneybox / Trading 212 in <a href="#" data-go="rec">Records</a> for an exact £ gain.</p>`;
- h+=`</div>`;
+ <div class="rowx"><span>…from the pound/dollar rate</span><b class="${cls(T.fxEffect)}">${A(sgbp(T.fxEffect))}</b></div>
+ <p class="muted tiny" style="margin:8px 0 0">Worth now in £ minus the pounds you actually paid${T.est?' (estimated from each buy date’s exchange rate)':''}, so currency moves are included.</p>`}
+ else{h+=`<div class="rowx"><span>Paid <span class="tag">at today’s rate</span></span><b>${A(gbp(T.costUsd*fx))}</b></div>
+ <div class="rowx"><span>Worth now</span><b>${A(gbp(T.value))}</b></div>
+ <div class="rowx"><span>Gain <span class="tag">at today’s rate</span></span><b class="${cls(T.gainAtToday)}">${A(sgbp(T.gainAtToday))} (${pct(gu,1)})</b></div>
+ <p class="muted small" style="margin:8px 0 0">The pounds you paid aren’t recorded yet, so this converts the dollar gain at today’s rate, which leaves out how the pound has moved since you bought. Add the “£ paid in” figure from Moneybox / Trading 212 in <a href="#" data-go="rec">Records</a> for an exact £ gain.</p>`}
+ h+=`<p class="muted tiny" style="margin:6px 0 0">Rate: ${fxAsOf()}</p></div>`;
  // performance
  const undated=sc.some(p=>p.accounts.some(a=>a.lots.some(l=>!l.date)));
  h+=`<div class="card"><h2>How it’s gone</h2><div class="tw"><table class="perf"><tr><th>Period</th><th>TSLA $</th><th>In £</th><th>Your £</th></tr>`;
@@ -400,6 +415,7 @@ function bind(){
  Q$('#fidBtn').onclick=async e=>{e.preventDefault();if(fidGet()){if(confirm('Turn off Face ID on this device? You’ll type your code to open.')){fidOff();Q$('#fidBtn').textContent='Face ID: off'}}else if(await fidOK()){Q$('#fidAsk').hidden=false}else toast('Face ID isn’t available in this browser')};
  Q$('#hideBtn').onclick=e=>{e.preventDefault();document.body.classList.toggle('hide');localStorage.setItem('tsla12.hide',document.body.classList.contains('hide')?'1':'')};
  document.addEventListener('click',e=>{const t=e.target;let b;
+  if((b=t.closest('.curseg button'))){CUR=b.dataset.cur;localStorage.setItem('tsla12.cur',CUR);render();return}
   if((b=t.closest('[data-go]'))){e.preventDefault();go(b.dataset.go);return}
   if((b=t.closest('.ppl button'))){WHO=b.dataset.who;render();return}
   if((b=t.closest('#segMode button'))){CH.mode=b.dataset.m;if(CH.mode==='spy'&&/D$/.test(CH.rng))CH.rng='1Y';render();return}
@@ -458,5 +474,5 @@ Q$('#fidUnlock').onclick=()=>tryFace(false);
 /* re-lock: every fresh open starts locked; also lock after 5 minutes in the background or when restored from the back/forward cache */
 let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(UNLOCKED&&hidAt&&Date.now()-hidAt>300e3)location.reload()});
 window.addEventListener('pageshow',e=>{if(e.persisted&&UNLOCKED)location.reload()});
-(async()=>{forget();if(fidGet()&&await fidOK()){Q$('#fidUnlock').hidden=false;Q$('#gateMsg').textContent='Private · build 12.1 · Face ID or your code';tryFace(true)}})();
+(async()=>{forget();if(fidGet()&&await fidOK()){Q$('#fidUnlock').hidden=false;Q$('#gateMsg').textContent='Private · build 12.2 · Face ID or your code';tryFace(true)}})();
 window.__tt12={get R(){return R},get S(){return S},get FX(){return FX},get LQ(){return LQ},TM,val,PEOPLE,get ses(){return ses}};

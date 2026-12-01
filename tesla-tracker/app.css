@@ -119,3 +119,5 @@ nav.bn button.on{color:var(--acc)}
 .chartbox{position:relative}
 body.hide .amt{filter:blur(7px)}
 header h1{font-size:17px}
+
+.hero .mhd,.card .mhd{display:flex;align-items:center;justify-content:space-between;gap:8px}.curseg{flex:none}
