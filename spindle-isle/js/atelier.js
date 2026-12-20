@@ -26,26 +26,23 @@ function canvasTex(draw, size = 256) {
 
 function stoneTex() {
   return canvasTex((g, s) => {
-    g.fillStyle = '#dcc49a';
+    g.fillStyle = '#e4d2b2';
     g.fillRect(0, 0, s, s);
-    g.fillStyle = 'rgba(92, 132, 62, 0.28)';
-    for (let i = 0; i < 16; i++) {
+    g.fillStyle = 'rgba(118, 148, 78, 0.16)';
+    for (let i = 0; i < 10; i++) {
       g.beginPath();
-      g.ellipse(Math.random() * s, Math.random() * s, 18 + Math.random() * 28, 10 + Math.random() * 16, Math.random(), 0, Math.PI * 2);
+      g.ellipse(Math.random() * s, Math.random() * s, 22 + Math.random() * 24, 12 + Math.random() * 14, Math.random(), 0, Math.PI * 2);
       g.fill();
     }
-    for (let i = 0; i < 900; i++) {
+    for (let i = 0; i < 280; i++) {
       const x = Math.random() * s, y = Math.random() * s;
-      const moss = Math.random() > 0.72;
-      g.fillStyle = moss
-        ? `rgba(${90 + Math.random() * 40},${130 + Math.random() * 40},${60 + Math.random() * 30},${0.18 + Math.random() * 0.25})`
-        : `rgba(${150 + Math.random() * 50},${120 + Math.random() * 40},${80 + Math.random() * 30},${0.12 + Math.random() * 0.2})`;
+      g.fillStyle = `rgba(${168 + Math.random() * 28},${142 + Math.random() * 22},${104 + Math.random() * 18},${0.06 + Math.random() * 0.08})`;
       g.beginPath();
-      g.ellipse(x, y, 2 + Math.random() * 7, 1.5 + Math.random() * 4, Math.random(), 0, Math.PI * 2);
+      g.ellipse(x, y, 3 + Math.random() * 6, 2 + Math.random() * 3, Math.random(), 0, Math.PI * 2);
       g.fill();
     }
-    g.strokeStyle = 'rgba(120, 92, 58, 0.18)';
-    for (let i = 0; i < 18; i++) {
+    g.strokeStyle = 'rgba(150, 122, 86, 0.10)';
+    for (let i = 0; i < 8; i++) {
       g.beginPath();
       g.moveTo(Math.random() * s, Math.random() * s);
       g.lineTo(Math.random() * s, Math.random() * s);
@@ -142,11 +139,11 @@ const SKY_FRAG = `
     vec2 uv = dir.xz / max(0.28, dir.y * 0.7 + 0.22);
     float n1 = fbm(uv * 0.7 + vec2(uTime * 0.01, 0.0));
     float n2 = fbm(uv * 1.35 + vec2(4.0, -uTime * 0.008));
-    float cloud = smoothstep(0.36, 0.68, n1) * 0.85 + smoothstep(0.46, 0.76, n2) * 0.4;
-    cloud *= smoothstep(0.0, 0.28, dir.y);
-    vec3 cloudCol = mix(vec3(0.98, 0.93, 0.82), vec3(1.0, 0.99, 0.96), smoothstep(0.4, 0.78, n2));
-    col = mix(col, cloudCol, clamp(cloud, 0.0, 0.88));
-    col += vec3(1.0, 0.94, 0.72) * rays * 0.03;
+    float cloud = smoothstep(0.28, 0.58, n1) * 0.95 + smoothstep(0.38, 0.68, n2) * 0.55;
+    cloud *= smoothstep(-0.02, 0.22, dir.y);
+    vec3 cloudCol = mix(vec3(1.0, 0.96, 0.88), vec3(1.0, 0.99, 0.97), smoothstep(0.35, 0.75, n2));
+    col = mix(col, cloudCol, clamp(cloud, 0.0, 0.92));
+    col += vec3(1.0, 0.94, 0.74) * rays * 0.09 * smoothstep(0.0, 0.35, dir.y);
     gl_FragColor = vec4(col, 1.0);
   }`;
 
@@ -213,7 +210,7 @@ export function createAtelier(ctx) {
 
   const mats = {
     grass: new THREE.MeshStandardMaterial({ map: grassMap, color: 0xd8f0b0, roughness: 0.86 }),
-    stone: new THREE.MeshStandardMaterial({ map: stoneMap, color: 0xf3e2c4, roughness: 0.78 }),
+    stone: new THREE.MeshStandardMaterial({ map: stoneMap, color: 0xfff4e4, roughness: 0.82 }),
     petal: new THREE.MeshStandardMaterial({ map: grassMap, color: 0xffe7b0, roughness: 0.7 }),
     wood: new THREE.MeshStandardMaterial({ map: woodMap, color: 0xfff1d2, roughness: 0.58 }),
   };
@@ -237,9 +234,17 @@ export function createAtelier(ctx) {
     craft.add(mesh);
     if (entry.id === 'gearstop') craftStop = mesh;
   }
+  const mossMat = new THREE.MeshStandardMaterial({ color: 0x8fbf62, roughness: 0.86 });
   for (const s of LEVEL.slabs) {
     const kind = s.mat === 'stone' ? 'stone' : s.mat === 'petal' ? 'petal' : 'grass';
     addCraftDeck(s, kind);
+    if (kind === 'stone') {
+      const moss = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), mossMat);
+      moss.scale.set(s.half[0] * 0.92, 0.045, s.half[2] * 0.92);
+      moss.position.set(s.pos[0], s.pos[1] + s.half[1] + 0.01, s.pos[2]);
+      moss.receiveShadow = true;
+      craft.add(moss);
+    }
   }
   for (const s of LEVEL.curbs) {
     const kind = s.mat === 'stone' ? 'stone' : s.mat === 'wood' ? 'wood' : s.mat === 'petal' ? 'petal' : 'grass';
@@ -362,6 +367,32 @@ export function createAtelier(ctx) {
     vertexShader: `varying vec3 vDir; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vDir = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: SKY_FRAG,
   });
+  const cTex = canvasTex((g, s) => {
+    const puff = (x, y, r, a) => {
+      const grd = g.createRadialGradient(x, y, r * 0.12, x, y, r);
+      grd.addColorStop(0, `rgba(255,252,246,${a})`);
+      grd.addColorStop(0.55, `rgba(255,246,232,${a * 0.45})`);
+      grd.addColorStop(1, 'rgba(255,246,232,0)');
+      g.fillStyle = grd;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    };
+    puff(s * 0.38, s * 0.58, s * 0.28, 0.95);
+    puff(s * 0.58, s * 0.5, s * 0.32, 0.9);
+    puff(s * 0.72, s * 0.6, s * 0.24, 0.82);
+  }, 256);
+  const playClouds = [];
+  const playCloudMat = new THREE.MeshBasicMaterial({
+    map: cTex, color: 0xfff8ee, transparent: true, opacity: 0.82, depthWrite: false, fog: false, toneMapped: false,
+  });
+  for (let i = 0; i < 4; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(12 + i * 1.6, 4.8), playCloudMat);
+    m.position.set(-8 + i * 6.2, 6.6 + (i % 2) * 0.55, 2 + (i % 3) * 1.4);
+    m.userData.speed = 0.18 + i * 0.04;
+    scene.add(m);
+    playClouds.push(m);
+  }
   const sunBloom = new THREE.Sprite(new THREE.SpriteMaterial({
     color: 0xfff6d2, transparent: true, opacity: 0.28, depthWrite: false, fog: false,
     blending: THREE.AdditiveBlending, toneMapped: false,
@@ -433,21 +464,66 @@ export function createAtelier(ctx) {
 
   const bloomFancy = new THREE.Group();
   bloom.add(bloomFancy);
-  const petalMat = new THREE.MeshStandardMaterial({
-    color: 0xfff1c4, roughness: 0.4, side: THREE.DoubleSide,
-    emissive: 0xffe2a0, emissiveIntensity: 0.08,
+  function petalShape() {
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0);
+    shape.bezierCurveTo(0.16, 0.08, 0.2, 0.42, 0.02, 0.62);
+    shape.bezierCurveTo(-0.04, 0.7, -0.12, 0.62, -0.16, 0.4);
+    shape.bezierCurveTo(-0.2, 0.16, -0.1, 0.04, 0, 0);
+    const geo = new THREE.ShapeGeometry(shape, 8);
+    geo.translate(0, 0.02, 0);
+    return geo;
+  }
+  const petalGeo = petalShape();
+  const outerMat = new THREE.MeshStandardMaterial({
+    color: 0xd9b4f0, roughness: 0.4, side: THREE.DoubleSide,
+    emissive: 0xc9a0e4, emissiveIntensity: 0.16,
+  });
+  const midMat = new THREE.MeshStandardMaterial({
+    color: 0xffc98a, roughness: 0.38, side: THREE.DoubleSide,
+    emissive: 0xffb86a, emissiveIntensity: 0.14,
+  });
+  const innerMat = new THREE.MeshStandardMaterial({
+    color: 0xffe7c2, roughness: 0.38, side: THREE.DoubleSide,
+    emissive: 0xffd9a0, emissiveIntensity: 0.16,
   });
   const fancyPetals = [];
-  for (let i = 0; i < 10; i++) {
-    const hinge = new THREE.Group();
-    hinge.rotation.y = (i / 10) * Math.PI * 2;
-    hinge.position.y = 0.74;
-    const bit = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), petalMat);
-    bit.scale.set(1.05, 1.7, 0.38);
-    bit.position.y = 0.26;
-    hinge.add(bit);
-    bloomFancy.add(hinge);
-    fancyPetals.push(hinge);
+  function addRing(count, mat, scale, y, phase) {
+    for (let i = 0; i < count; i++) {
+      const hinge = new THREE.Group();
+      hinge.rotation.y = (i / count) * Math.PI * 2 + phase;
+      hinge.position.y = y;
+      const bit = new THREE.Mesh(petalGeo, mat);
+      bit.scale.set(scale, scale * 1.15, 1);
+      bit.rotation.x = 0.15;
+      hinge.add(bit);
+      bloomFancy.add(hinge);
+      fancyPetals.push({ hinge, ring: scale });
+    }
+  }
+  addRing(9, outerMat, 1.15, 0.7, 0);
+  addRing(7, midMat, 0.86, 0.78, 0.35);
+  addRing(5, innerMat, 0.58, 0.86, 0.15);
+  const bloomHeart = new THREE.Mesh(
+    new THREE.SphereGeometry(0.13, 16, 12),
+    new THREE.MeshStandardMaterial({ color: 0xffe6a8, roughness: 0.35, emissive: 0xffd27a, emissiveIntensity: 0.35 })
+  );
+  bloomHeart.position.y = 0.92;
+  bloomFancy.add(bloomHeart);
+  const bloomLight = new THREE.PointLight(0xffe2b0, 0, 4.5, 2);
+  bloomLight.position.y = 1.05;
+  bloomFancy.add(bloomLight);
+  const confetti = [];
+  const confettiCols = [0xf0d4f6, 0xffe0b8, 0xfff3d6, 0xe4d2ff];
+  for (let i = 0; i < 18; i++) {
+    const bit = new THREE.Mesh(
+      new THREE.CircleGeometry(0.045, 8),
+      new THREE.MeshBasicMaterial({ color: confettiCols[i % confettiCols.length], side: THREE.DoubleSide, transparent: true, opacity: 0.9, fog: false })
+    );
+    bit.userData.a = (i / 18) * Math.PI * 2;
+    bit.userData.spin = 0.6 + (i % 5) * 0.15;
+    bloomFancy.add(bit);
+    confetti.push(bit);
   }
   const pollen = [];
   for (let i = 0; i < 12; i++) {
@@ -480,6 +556,7 @@ export function createAtelier(ctx) {
     const skyOn = !!feat('sky12');
     if (skyOn) sky.material = sky12;
     sunBloom.visible = skyOn;
+    playClouds.forEach((m) => { m.visible = skyOn; });
     if (skyOn) {
       scene.fog.density = Math.min(scene.fog.density, 0.0054);
     }
@@ -495,6 +572,14 @@ export function createAtelier(ctx) {
     gearFancy.visible = millOn;
 
     bloomFancy.visible = !!feat('bloom12');
+    for (const child of bloom.children) {
+      if (child === bloomFancy) continue;
+      if (child.isMesh && child.geometry && child.geometry.type === 'SphereGeometry') {
+        child.visible = !feat('bloom12');
+        continue;
+      }
+      if (!child.isMesh) child.visible = !feat('bloom12');
+    }
 
     // Keep Pip readable: no fog, and no extra glow on the marble.
     for (const m of pipMats) {
@@ -519,20 +604,37 @@ export function createAtelier(ctx) {
     }
     if (feat('sky12')) {
       sunBloom.material.opacity = 0.22 + Math.sin(t * 0.4) * 0.04;
+      playClouds.forEach((m) => {
+        m.position.x += dt * m.userData.speed;
+        if (m.position.x > 18) m.position.x = -16;
+        m.lookAt(camera.position);
+      });
     }
     if (state && state.won) bloomT = Math.min(1, bloomT + dt / 2.4);
     else if (!state || !state.won) bloomT = 0;
     if (feat('bloom12')) {
-      fancyPetals.forEach((h) => {
-        h.children[0].rotation.x = 0.55 + bloomT * 1.05;
-        const s = 0.72 + bloomT * 0.45;
-        h.children[0].scale.set(s, s * 1.15, s);
+      fancyPetals.forEach((item, i) => {
+        const open = 0.18 + bloomT * (item.ring > 1 ? 1.15 : 0.95);
+        item.hinge.children[0].rotation.x = open;
+        const s = item.ring * (0.55 + bloomT * 0.55);
+        item.hinge.children[0].scale.set(s, s * 1.2, 1);
+        item.hinge.rotation.z = Math.sin(t * 0.8 + i) * 0.03 * bloomT;
       });
+      bloomHeart.scale.setScalar(0.85 + bloomT * 0.35);
+      bloomLight.intensity = bloomT * 0.55;
       pollen.forEach((p) => {
         const a = p.userData.a + t * 0.7;
-        const r = 0.35 + bloomT * 0.55;
-        p.position.set(Math.cos(a) * r, 0.9 + bloomT * 0.4 + Math.sin(t * 2 + a) * 0.08, Math.sin(a) * r);
-        p.visible = bloomT > 0.05 || !(extra && extra.title);
+        const r = 0.28 + bloomT * 0.42;
+        p.position.set(Math.cos(a) * r, 0.95 + bloomT * 0.28 + Math.sin(t * 2 + a) * 0.06, Math.sin(a) * r);
+        p.visible = bloomT > 0.04;
+      });
+      confetti.forEach((bit, i) => {
+        const a = bit.userData.a + t * bit.userData.spin;
+        const r = 0.2 + bloomT * (0.55 + (i % 4) * 0.12);
+        bit.position.set(Math.cos(a) * r, 0.7 + bloomT * 0.7 + Math.sin(t * 1.4 + i) * 0.12, Math.sin(a) * r);
+        bit.rotation.z = t * bit.userData.spin;
+        bit.visible = bloomT > 0.08;
+        bit.material.opacity = Math.min(0.9, bloomT);
       });
     }
     void pose;

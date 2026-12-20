@@ -596,9 +596,10 @@ export function createView(canvas, opts = {}) {
   const pGeo = new THREE.BufferGeometry();
   pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
   pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+  const sparkTex = softTex();
   const points = new THREE.Points(pGeo, new THREE.PointsMaterial({
-    size: 0.14, vertexColors: true, transparent: true, depthWrite: false,
-    blending: THREE.AdditiveBlending, sizeAttenuation: true, opacity: 0.9,
+    size: 0.2, map: sparkTex, vertexColors: true, transparent: true, depthWrite: false,
+    blending: THREE.AdditiveBlending, sizeAttenuation: true, opacity: 0.92, alphaTest: 0.02,
   }));
   points.frustumCulled = false;
   world.add(points);
@@ -801,9 +802,9 @@ export function createView(canvas, opts = {}) {
         const s = 0.85 + bloomT * (juicy ? 1.15 : 0.45);
         bit.scale.set(s, s, s);
       });
-      heart.scale.setScalar(1 + bloomT * (juicy ? 0.75 : 0.35) + Math.sin(timeU.value * 3) * 0.03);
-      const bloomCap = feat('bloom12') ? 0.72 : (juicy ? 1.45 : 0.85);
-      heartMat.emissiveIntensity = 0.25 + bloomT * bloomCap;
+      heart.scale.setScalar(1 + bloomT * (juicy ? 0.45 : 0.35) + Math.sin(timeU.value * 3) * 0.03);
+      const bloomCap = feat('bloom12') ? 0.28 : (juicy ? 1.45 : 0.85);
+      heartMat.emissiveIntensity = 0.22 + bloomT * bloomCap;
       if (bloomT > 0.04) heart.layers.enable(1);
       else heart.layers.disable(1);
       if (bloomT > 0.05 && Math.random() < dt * (juicy ? 24 : 10)) {
@@ -843,15 +844,17 @@ export function createView(canvas, opts = {}) {
     if (bloomT > 0) wantLook.lerp(bloom.position, bloomT * 0.65);
     if (bloomT > 0.05) {
       bloom.getWorldPosition(_flowerWorld);
-      _finale.copy(_flowerWorld).add(feat('juice') ? juiceOffset : _finaleOffset);
-      if (feat('frame') && state) {
+      if (feat('bloom12') && state) {
         pip.getWorldPosition(_pipWorld);
-        _finale.lerp(_pipWorld.clone().add(juiceOffset), 0.35);
+        _finale.copy(_flowerWorld).add(new THREE.Vector3(3.4, 4.2, -6.6));
+        wantLook.copy(_flowerWorld).lerp(_pipWorld, 0.38);
+        wantLook.y += 0.28;
+      } else {
+        _finale.copy(_flowerWorld).add(feat('juice') ? juiceOffset : _finaleOffset);
+        wantLook.copy(_flowerWorld);
+        wantLook.y += 0.45;
       }
-      camera.position.lerp(_finale, 1 - Math.exp(-dt * 1.5));
-      wantLook.copy(_flowerWorld);
-      if (feat('frame') && state) wantLook.lerp(_pipWorld, 0.28);
-      wantLook.y += 0.45;
+      camera.position.lerp(_finale, 1 - Math.exp(-dt * 1.35));
     } else if (framedPlay) {
       // Keep the diorama angle. Ease the look toward Pip so a turn does not swing the camera onto the cliff sides.
       pip.getWorldPosition(_pipWorld);
