@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three.module.js';
 import { LEVEL, PIP_R } from './level.js';
 import { poseGravity } from './pose.js';
 import { createDress } from './dress.js';
+import { createAtelier } from './atelier.js';
 
 const TIERS = [
   { dpr: 2, shadow: 1024, bloom: true, grass: 240, plants: 64 },
@@ -206,6 +207,8 @@ export function createView(canvas, opts = {}) {
     mesh.position.set(entry.pos[0], entry.pos[1], entry.pos[2]);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
+    mesh.userData.deck = true;
+    mesh.userData.palette = palette;
     parent.add(mesh);
     return mesh;
   }
@@ -245,6 +248,7 @@ export function createView(canvas, opts = {}) {
     rock.position.set(s.pos[0], s.top - 1.15, s.pos[2]);
     rock.castShadow = true;
     rock.receiveShadow = true;
+    rock.userData.rock = true;
     world.add(rock);
   }
 
@@ -696,6 +700,11 @@ export function createView(canvas, opts = {}) {
     sky, skyPlain: skyMat, clouds, waters, waterMat, grassAmp,
     hemi, sun, fill, rim, pipMats, face, pupils, gear, mill, bloom, burst,
   });
+  const atelier = createAtelier({
+    scene, world, camera, renderer, timeU, feat,
+    getTier: () => tier,
+    sky, waters, gear, mill, bloom, pipMats,
+  });
 
   const look = new THREE.Vector3(3.4, 1.15, 1.6);
   const juiceOffset = new THREE.Vector3(1.15, 2.35, -2.55);
@@ -703,6 +712,8 @@ export function createView(canvas, opts = {}) {
   const scenicPos = new THREE.Vector3(6.8, 7.2, -16.8);
   const scenicLook = new THREE.Vector3(3.4, 1.35, 4.2);
   const _flowerWorld = new THREE.Vector3();
+  const _pipWorld = new THREE.Vector3();
+  const _frameCam = new THREE.Vector3();
   const _finale = new THREE.Vector3();
   const _finaleOffset = new THREE.Vector3(1.8, 3.4, -3.8);
   let rollAngle = 0;
@@ -717,6 +728,7 @@ export function createView(canvas, opts = {}) {
     sinceTier += dt;
     const spinning = Math.abs(pose.yaw - prevYaw) > 0.008 && !(extra && extra.title);
     dress.animate(dt, state, pose, Object.assign({}, extra, { spinning }));
+    atelier.animate(dt, state, pose, extra);
     prevYaw = pose.yaw;
     const tset = TIERS[tier];
     poseGravity(pose.yaw, pose.pitch, pose.roll, grav, world.quaternion);
@@ -790,7 +802,8 @@ export function createView(canvas, opts = {}) {
         bit.scale.set(s, s, s);
       });
       heart.scale.setScalar(1 + bloomT * (juicy ? 0.75 : 0.35) + Math.sin(timeU.value * 3) * 0.03);
-      heartMat.emissiveIntensity = 0.25 + bloomT * (juicy ? 1.45 : 0.85);
+      const bloomCap = feat('bloom12') ? 0.72 : (juicy ? 1.45 : 0.85);
+      heartMat.emissiveIntensity = 0.25 + bloomT * bloomCap;
       if (bloomT > 0.04) heart.layers.enable(1);
       else heart.layers.disable(1);
       if (bloomT > 0.05 && Math.random() < dt * (juicy ? 24 : 10)) {
@@ -821,16 +834,31 @@ export function createView(canvas, opts = {}) {
     });
 
     const scenic = feat('sky') && bloomT <= 0.05;
-    const focus = state ? new THREE.Vector3(state.x, state.y, state.z) : (scenic ? scenicLook : look);
-    const baseLook = scenic ? scenicLook : look;
-    const wantLook = baseLook.clone().lerp(focus, extra && extra.title ? 0.015 : 0.1);
+    const framedPlay = feat('frame') && state && !(extra && extra.title) && bloomT <= 0.05;
+    if (state) pip.getWorldPosition(_pipWorld);
+    const focus = state ? _pipWorld.clone() : (scenic ? scenicLook : look);
+    const baseLook = framedPlay ? focus : (scenic ? scenicLook : look);
+    const follow = framedPlay ? 0.72 : (extra && extra.title ? 0.015 : 0.1);
+    const wantLook = baseLook.clone().lerp(focus, follow);
     if (bloomT > 0) wantLook.lerp(bloom.position, bloomT * 0.65);
     if (bloomT > 0.05) {
       bloom.getWorldPosition(_flowerWorld);
       _finale.copy(_flowerWorld).add(feat('juice') ? juiceOffset : _finaleOffset);
+      if (feat('frame') && state) {
+        pip.getWorldPosition(_pipWorld);
+        _finale.lerp(_pipWorld.clone().add(juiceOffset), 0.35);
+      }
       camera.position.lerp(_finale, 1 - Math.exp(-dt * 1.5));
       wantLook.copy(_flowerWorld);
+      if (feat('frame') && state) wantLook.lerp(_pipWorld, 0.28);
       wantLook.y += 0.45;
+    } else if (framedPlay) {
+      // Keep the diorama angle. Ease the look toward Pip so a turn does not swing the camera onto the cliff sides.
+      pip.getWorldPosition(_pipWorld);
+      // Higher play camera so the basin walls do not hide Pip.
+      camera.position.lerp(camPos, 1 - Math.exp(-dt * 2.2));
+      wantLook.copy(look).lerp(_pipWorld, 0.55);
+      wantLook.y += 0.2;
     } else {
       camera.position.lerp(scenic ? scenicPos : camPos, 1 - Math.exp(-dt * 2));
     }
@@ -887,8 +915,9 @@ export function createView(canvas, opts = {}) {
     update, resize,
     get tier() { return tier; },
     lockTier(i) { locked = true; tier = Math.max(0, Math.min(TIERS.length - 1, i)); applyTier(); },
-    resetSeeds() { seen = new Set(); bloomT = 0; pipWasGround = true; dress.reset(); },
+    resetSeeds() { seen = new Set(); bloomT = 0; pipWasGround = true; dress.reset(); atelier.reset(); },
     get bloom() { return bloomT; },
-    look: () => dress.look(),
+    get world() { return world; },
+    look: () => Object.assign(dress.look(), atelier.look()),
   };
 }

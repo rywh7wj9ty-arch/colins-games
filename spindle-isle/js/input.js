@@ -10,6 +10,8 @@ export function createInput(canvas, bus) {
   let ptr = null;
   let prevButtons = [];
 
+  function tuned() { return !!(bus.tuned && bus.tuned()); }
+
   function tiltFromKeys() {
     let x = 0, y = 0;
     if (keys.has('arrowright') || keys.has('d')) x += 1;
@@ -18,7 +20,8 @@ export function createInput(canvas, bus) {
     if (keys.has('arrowdown') || keys.has('s')) y -= 1;
     if (!x && !y) return null;
     // Screen right lowers the right side. Screen up lowers the far side.
-    return { roll: -x * MAX_TILT, pitch: y * MAX_TILT };
+    const reach = tuned() ? 0.92 : 1;
+    return { roll: -x * MAX_TILT * reach, pitch: y * MAX_TILT * reach };
   }
 
   function onKey(e, down) {
@@ -68,7 +71,31 @@ export function createInput(canvas, bus) {
     if (!ptr || e.pointerId !== ptr.id) return;
     const dx = e.clientX - ptr.x;
     const dy = e.clientY - ptr.y;
-    const dt = performance.now() - ptr.t;
+    const dt = Math.max(1, performance.now() - ptr.t);
+    if (tuned()) {
+      if (ptr.swiped) return;
+      const adx = Math.abs(dx);
+      const ady = Math.abs(dy);
+      const dist = Math.hypot(dx, dy);
+      const speed = dist / dt;
+      // Wait through the first small moves so a flick is not claimed as a tilt.
+      const flick = dt < 700 && adx > 50 && adx > ady * 1.6 && ady < 36 && speed > 0.11;
+      if (flick) {
+        ptr.swiped = true;
+        bus.rotate(dx > 0 ? 1 : -1);
+        bus.release();
+        return;
+      }
+      if (dist > 16 && (dt > 160 || ady > 22 || adx < 40 || speed < 0.28)) {
+        ptr.dragged = true;
+        const span = 132;
+        const curve = (v) => Math.sign(v) * Math.pow(Math.min(1, Math.abs(v)), 1.12);
+        const roll = clamp(-curve(dx / span) * MAX_TILT, -MAX_TILT, MAX_TILT);
+        const pitch = clamp(-curve(dy / span) * MAX_TILT, -MAX_TILT, MAX_TILT);
+        bus.tilt(pitch, roll, true);
+      }
+      return;
+    }
     if (!ptr.swiped && !ptr.dragged && dt < 260 && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.35) {
       ptr.swiped = true;
       bus.rotate(dx > 0 ? 1 : -1);
@@ -85,6 +112,15 @@ export function createInput(canvas, bus) {
   }
   function pointerUp(e) {
     if (!ptr || e.pointerId !== ptr.id) return;
+    if (tuned() && !ptr.swiped && !ptr.dragged) {
+      const dx = e.clientX - ptr.x;
+      const dy = e.clientY - ptr.y;
+      const dt = Math.max(1, performance.now() - ptr.t);
+      const speed = Math.hypot(dx, dy) / dt;
+      if (dt < 700 && Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4 && Math.abs(dy) < 40 && speed > 0.11) {
+        bus.rotate(dx > 0 ? 1 : -1);
+      }
+    }
     if (ptr.dragged && !ptr.swiped) bus.release();
     ptr = null;
   }
@@ -108,8 +144,16 @@ export function createInput(canvas, bus) {
     for (const p of pads) {
       if (!p) continue;
       const ax = p.axes || [];
-      const x = Math.abs(ax[0] || 0) > DEAD ? ax[0] : 0;
-      const y = Math.abs(ax[1] || 0) > DEAD ? ax[1] : 0;
+      const shape = (v) => {
+        const raw = v || 0;
+        if (!tuned()) return Math.abs(raw) > DEAD ? raw : 0;
+        const a = Math.abs(raw);
+        if (a <= 0.16) return 0;
+        const t = (a - 0.16) / 0.84;
+        return Math.sign(raw) * Math.pow(t, 1.18);
+      };
+      const x = shape(ax[0] || 0);
+      const y = shape(ax[1] || 0);
       if (x || y) {
         bus.tilt(y * MAX_TILT, -x * MAX_TILT, true);
         used = true;

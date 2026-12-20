@@ -627,6 +627,15 @@ export function createDress(ctx) {
   let clearHex = 0xf6e2b8;
 
   function nextSpot(state) {
+    if (feat('frame')) {
+      const order = ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'];
+      for (const id of order) {
+        if (state.seeds && state.seeds.includes(id)) continue;
+        const seed = LEVEL.seeds.find((s) => s.id === id);
+        if (seed) return seed;
+      }
+      return LEVEL.goal;
+    }
     let best = null;
     let bestD = 1e9;
     for (const s of LEVEL.seeds) {
@@ -916,8 +925,8 @@ export function createDress(ctx) {
 
   function look() {
     return {
-      sky: sky.material === skyPainted ? 'painted' : 'plain',
-      water: waters[0].material === waterFancy ? 'sparkle' : 'plain',
+      sky: feat('sky') ? 'painted' : 'plain',
+      water: feat('water') ? 'sparkle' : 'plain',
       foliage: foliage.visible,
       light: ao.visible,
       pip: shine.visible,

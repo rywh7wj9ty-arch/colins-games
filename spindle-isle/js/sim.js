@@ -11,7 +11,8 @@ function axesX(a) {
   return { ax: [1, 0, 0], ay: [0, c, s], az: [0, -s, c] };
 }
 
-export function createSim(level = LEVEL) {
+export function createSim(level = LEVEL, flags = {}) {
+  const rollOn = () => !!(flags.roll && flags.roll());
   const pip = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 };
   const got = new Set();
   let gx = 0, gy = -18, gz = 0;
@@ -105,6 +106,11 @@ export function createSim(level = LEVEL) {
     for (const s of level.ramps) {
       boxes.push({ id: s.id, pos: s.pos, half: s.half, ax: s.ax, ay: s.ay, az: s.az });
     }
+    if (rollOn()) {
+      for (const s of level.rails || []) {
+        boxes.push({ id: s.id, pos: s.pos, half: s.half, ax: s.ax, ay: s.ay, az: s.az });
+      }
+    }
 
     const sw = level.seesaw;
     const ax = axesX(seeAngle);
@@ -148,7 +154,8 @@ export function createSim(level = LEVEL) {
       const hit = Math.abs(pip.x - gate.pos[0]) < gate.half[0] + R
         && Math.abs(pip.y - gate.pos[1]) < gate.half[1] + R
         && Math.abs(pip.z - gate.pos[2]) < gate.half[2] + R;
-      if (!hit) boxes.push({ id: 'gate', pos: gate.pos, half: gate.half, ax: ID.ax, ay: ID.ay, az: ID.az });
+      // v1.1 skipped the gate while Pip overlapped it, which let a shove clip through.
+      if (rollOn() || !hit) boxes.push({ id: 'gate', pos: gate.pos, half: gate.half, ax: ID.ax, ay: ID.ay, az: ID.az });
     }
   }
 
@@ -203,7 +210,7 @@ export function createSim(level = LEVEL) {
     pip.vz += gz * dt;
 
     const sp = Math.hypot(pip.vx, pip.vz);
-    const maxSp = 8.5;
+    const maxSp = rollOn() ? 7.15 : 8.5;
     if (sp > maxSp) { pip.vx *= maxSp / sp; pip.vz *= maxSp / sp; }
     pip.vy = clamp(pip.vy, -12, 12);
 
@@ -215,7 +222,8 @@ export function createSim(level = LEVEL) {
     groundId = '';
     let bestNy = 0;
     let bestId = '';
-    for (let k = 0; k < 8; k++) {
+    const loops = rollOn() ? 12 : 8;
+    for (let k = 0; k < loops; k++) {
       let best = null;
       for (const b of boxes) {
         const hit = overlap(b);
@@ -251,13 +259,16 @@ export function createSim(level = LEVEL) {
       bridgeLatch = false;
     }
 
-    const drag = onGround ? (inWater ? 0.95 : (inWind ? 0.4 : 2.45)) : 0.18;
+    const groundDrag = rollOn() ? 2.85 : 2.45;
+    const drag = onGround ? (inWater ? 0.95 : (inWind ? 0.4 : groundDrag)) : 0.18;
     const f = Math.exp(-drag * dt);
     pip.vx *= f;
     pip.vz *= f;
     if (!inWind) pip.vy *= Math.exp(-0.12 * dt);
     if (onGround && pip.vy < 0.35 && pip.vy > -0.35) pip.vy = 0;
-    if (onGround && Math.hypot(pip.vx, pip.vz) < 0.035 && Math.hypot(gx, gz) < 0.45) {
+    const rest = rollOn() ? 0.022 : 0.035;
+    const slope = rollOn() ? 0.32 : 0.45;
+    if (onGround && Math.hypot(pip.vx, pip.vz) < rest && Math.hypot(gx, gz) < slope) {
       pip.vx = 0; pip.vz = 0;
     }
   }
@@ -266,7 +277,8 @@ export function createSim(level = LEVEL) {
     for (const s of level.seeds) {
       if (got.has(s.id)) continue;
       const dx = pip.x - s.x, dy = pip.y - s.y, dz = pip.z - s.z;
-      if (dx * dx + dy * dy + dz * dz < 0.72 * 0.72) got.add(s.id);
+      const reach = rollOn() ? 0.84 : 0.72;
+      if (dx * dx + dy * dy + dz * dz < reach * reach) got.add(s.id);
     }
     const cps = level.checkpoints;
     for (let i = checkpoint + 1; i < cps.length; i++) {
@@ -296,13 +308,20 @@ export function createSim(level = LEVEL) {
     else windCharge = Math.max(0, windCharge - dt / 0.45);
     updateSeesaw(dt);
     collectBoxes();
-    const sub = Math.hypot(pip.vx, pip.vy, pip.vz) > 6 ? 2 : 1;
+    const speed = Math.hypot(pip.vx, pip.vy, pip.vz);
+    const sub = rollOn() ? (speed > 3.4 ? 3 : 2) : (speed > 6 ? 2 : 1);
     const h = dt / sub;
     for (let i = 0; i < sub; i++) {
       integrate(h);
       collectBoxes();
     }
     sense();
+  }
+
+  function hold() {
+    pip.vx = 0;
+    pip.vy = 0;
+    pip.vz = 0;
   }
 
   function restore() {
@@ -331,7 +350,7 @@ export function createSim(level = LEVEL) {
 
   reset();
   return {
-    pip, reset, step, setGravity, setYawIndex, setTurns, restore, state,
+    pip, reset, step, setGravity, setYawIndex, setTurns, restore, hold, state,
     get yawIndex() { return yawIndex; },
     get won() { return won; },
     get fallen() { return fallen; },

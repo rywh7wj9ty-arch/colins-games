@@ -5,10 +5,13 @@ import { createAudio } from './audio.js';
 import { createInput } from './input.js';
 import { poseGravity, tiltFor } from './pose.js';
 import { LEVEL } from './level.js';
-import { FEATURES, OLDER, defaultFeats } from './features.js';
+import { FEATURES, FEATURES_12, ALL_FEATURES, OLDER, defaultFeats } from './features.js';
+import { createTells } from './tells.js';
 
-const STORE = 'spindle-isle-v11-settings';
-const LEGACY = 'spindle-isle-settings';
+const STORE = 'spindle-isle-v12-settings';
+const LEGACY = 'spindle-isle-v11-settings';
+const LEGACY0 = 'spindle-isle-settings';
+const PROMPT_KEY = 'spindle-isle-v12-prompts';
 const BEST = 'spindle-isle-best';
 const canvas = document.getElementById('view');
 const $ = (id) => document.getElementById(id);
@@ -20,21 +23,22 @@ function readStore() {
   try {
     const raw = localStorage.getItem(STORE);
     if (raw) return JSON.parse(raw) || {};
-    const old = localStorage.getItem(LEGACY);
+    const old = localStorage.getItem(LEGACY) || localStorage.getItem(LEGACY0);
     if (old) return JSON.parse(old) || {};
   } catch (e) { /* defaults */ }
   return {};
 }
 const stored = readStore();
 if (stored.feats && typeof stored.feats === 'object') {
-  for (const f of FEATURES) {
+  for (const f of ALL_FEATURES) {
     if (typeof stored.feats[f.id] === 'boolean') feats[f.id] = stored.feats[f.id];
   }
 }
 
 const audio = createAudio();
 const view = createView(canvas, { feat });
-const sim = createSim(LEVEL);
+const sim = createSim(LEVEL, { roll: () => feat('roll') });
+const tells = createTells(view.world, () => feat('tells'));
 
 let mode = 'title';
 let turns = 0;
@@ -63,6 +67,7 @@ function applyGravity(y, p, r) {
 
 const input = createInput(canvas, {
   mode: () => mode,
+  tuned: () => feat('touch'),
   tilt(p, r) {
     if (mode !== 'play' || turning) return;
     pitchTarget = p;
@@ -94,7 +99,7 @@ function loadSettings() {
     const raw = localStorage.getItem(STORE);
     if (raw) s = JSON.parse(raw) || {};
     else {
-      const old = localStorage.getItem(LEGACY);
+      const old = localStorage.getItem(LEGACY) || localStorage.getItem(LEGACY0);
       if (old) s = JSON.parse(old) || {};
     }
   } catch (e) { /* defaults */ }
@@ -103,7 +108,7 @@ function loadSettings() {
   if (typeof s.bright === 'number') bright = s.bright;
   if (s.muted) audio.setMuted(true);
   if (s.feats && typeof s.feats === 'object') {
-    for (const f of FEATURES) {
+    for (const f of ALL_FEATURES) {
       if (typeof s.feats[f.id] === 'boolean') feats[f.id] = s.feats[f.id];
     }
   }
@@ -122,17 +127,16 @@ function saveSettings() {
   }));
 }
 function paintFeat(id) {
-  const b = document.querySelector(`#feats button[data-feat="${id}"]`);
+  const b = document.querySelector(`#feats button[data-feat="${id}"], #feats12 button[data-feat="${id}"]`);
   if (!b) return;
   const on = feat(id);
   b.className = 'sw' + (on ? ' on' : '');
   b.textContent = on ? 'On' : 'Off';
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
-function fillFeats() {
-  const box = $('feats');
+function fillGroup(box, list) {
   box.innerHTML = '';
-  for (const f of FEATURES) {
+  for (const f of list) {
     const row = document.createElement('div');
     row.className = 'feat';
     const span = document.createElement('span');
@@ -151,6 +155,10 @@ function fillFeats() {
     box.append(row);
     paintFeat(f.id);
   }
+}
+function fillFeats() {
+  fillGroup($('feats12'), FEATURES_12);
+  fillGroup($('feats'), FEATURES);
 }
 function fillOlder() {
   const ul = $('older');
@@ -254,6 +262,46 @@ function fmt(t) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
+function readPrompts() {
+  try { return JSON.parse(localStorage.getItem(PROMPT_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+function markPrompt(id) {
+  const seen = readPrompts();
+  if (seen[id]) return false;
+  seen[id] = true;
+  try { localStorage.setItem(PROMPT_KEY, JSON.stringify(seen)); } catch (e) { /* ignore */ }
+  return true;
+}
+let promptUntil = 0;
+let promptText = '';
+
+function firstPrompt(state) {
+  if (!feat('prompts')) return '';
+  const now = performance.now();
+  if (now < promptUntil) return promptText;
+  const seen = readPrompts();
+  let id = '';
+  let line = '';
+  if (!seen.tilt && state.checkpoint <= 0 && state.z < -3.4) {
+    id = 'tilt'; line = 'Drag to tilt. A quick sideways flick turns the isle.';
+  } else if (!seen.seesaw && state.z > -2.4 && state.z < -0.2) {
+    id = 'seesaw'; line = 'The plank tips once Pip crosses the middle.';
+  } else if (!seen.gear && state.checkpoint === 1 && state.z > 2.4) {
+    id = 'gear'; line = 'Turn the isle. The gear lifts a bridge across the gap.';
+  } else if (!seen.sluice && state.checkpoint === 2 && state.x > 2.2) {
+    id = 'sluice'; line = 'Turn again and the sluice opens. The stream carries Pip along.';
+  } else if (!seen.wind && state.checkpoint >= 3 && state.yawIndex === 3) {
+    id = 'wind'; line = 'The sails catch the wind. Tilt Pip into the gust.';
+  } else if (!seen.petal && state.checkpoint >= 4 && state.x < 8.2) {
+    id = 'petal'; line = 'The petal ramp leads down to the sleeping flower.';
+  }
+  if (!id) return '';
+  markPrompt(id);
+  promptText = line;
+  promptUntil = now + 4200;
+  return line;
+}
+
 function updateHud(state) {
   $('seeds-hud').innerHTML = LEVEL.seeds.map(seed => `<i class="${state.seeds.includes(seed.id) ? 'on' : ''}"></i>`).join('');
   let next = '';
@@ -263,6 +311,8 @@ function updateHud(state) {
   else if (state.checkpoint === 2 && state.yawIndex <= 1) next = 'Turn the isle and the water takes a new path.';
   else if (state.checkpoint === 3 && state.yawIndex === 2) next = 'Turn until the sails catch the wind, then tilt Pip into the gust.';
   else if (state.checkpoint >= 4 && !state.won) next = 'Tilt toward the sleeping flower.';
+  const fresh = firstPrompt(state);
+  if (fresh) next = fresh;
   if (next !== hint) {
     hint = next;
     const el = $('hint');
@@ -293,7 +343,7 @@ function frame(now) {
     pitch = Math.sin(now / 1000 * 0.5) * 0.03;
     roll = Math.cos(now / 1000 * 0.4) * 0.04;
   } else if (turning) {
-    turning.t += dt;
+    if (!(mode === 'pause' && feat('spin'))) turning.t += dt;
     const dur = feat('feel') ? 0.76 : 0.62;
     const u = Math.min(1, turning.t / dur);
     const e = feat('feel') ? (u * u * u * (u * (u * 6 - 15) + 10)) : (u * u * (3 - 2 * u));
@@ -317,14 +367,19 @@ function frame(now) {
   if (mode === 'play') {
     applyGravity(yaw, pitch, roll);
     if (!state.won && !state.fallen) {
-      simAcc += dt;
-      let steps = 0;
-      while (simAcc >= 1 / 60 && steps < 4) {
-        sim.step(1 / 60);
-        simAcc -= 1 / 60;
-        steps++;
+      if (turning && feat('spin')) {
+        sim.hold();
+        simAcc = 0;
+      } else {
+        simAcc += dt;
+        let steps = 0;
+        while (simAcc >= 1 / 60 && steps < 4) {
+          sim.step(1 / 60);
+          simAcc -= 1 / 60;
+          steps++;
+        }
+        if (simAcc > 0.05) simAcc = 0;
       }
-      if (simAcc > 0.05) simAcc = 0;
       time += dt;
     }
     state = sim.state();
@@ -349,6 +404,7 @@ function frame(now) {
       setMode('fall');
     }
     updateHud(state);
+    tells.update(dt, state, yaw);
     audio.roll(Math.hypot(state.vx, state.vz));
     if (state.won && !bloomPlayed) { bloomPlayed = true; audio.bloom(); }
     if (state.won && view.bloom >= 1) {
@@ -379,6 +435,7 @@ function frame(now) {
   const pose = mode === 'title'
     ? { yaw, pitch, roll }
     : { yaw, pitch: mode === 'play' ? pitch : 0, roll: mode === 'play' ? roll : 0 };
+  if (mode !== 'play') tells.update(dt, null, yaw);
   view.update(dt, mode === 'title' ? titlePose(now) : state, pose, { title: mode === 'title' });
   requestAnimationFrame(frame);
 }
@@ -424,7 +481,7 @@ if ('serviceWorker' in navigator) {
 }
 
 window.__spindle = {
-  version: '1.1',
+  version: '1.2',
   get ready() { return true; },
   get mode() { return mode; },
   get state() {
@@ -458,6 +515,7 @@ window.__spindle = {
     for (const id of Object.keys(feats)) paintFeat(id);
   },
   look: () => view.look(),
+  tells: () => tells.look(),
 };
 
 requestAnimationFrame(frame);
