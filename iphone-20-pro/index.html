@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0b0f">
+<title>iPhone 20 Pro · 3D concept model</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#0b0b0f;--panel:rgba(22,22,28,.78);--line:rgba(255,255,255,.12);--tx:#f2f2f5;--mut:#a6a6b2;--acc:#ff8a2a;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:fixed;top:calc(var(--safe-t) + 10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px}
+#title{pointer-events:auto}
+#title h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.2px;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+#title p{margin:2px 0 0;font-size:11.5px;color:var(--mut);max-width:260px;line-height:1.3}
+.chip{pointer-events:auto;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--tx);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600}
+#panel{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(var(--safe-b) + 10px);background:linear-gradient(to top,rgba(8,8,12,.92),rgba(8,8,12,.72) 70%,rgba(8,8,12,0));pointer-events:none}
+#panel>*{pointer-events:auto}
+.row{display:flex;gap:6px;overflow-x:auto;padding:4px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.row::-webkit-scrollbar{display:none}
+button.b{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--tx);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .15s,transform .1s}
+button.b:active{transform:scale(.96)}
+button.b.on{background:#f2f2f5;color:#111;border-color:#f2f2f5}
+.lbl{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;padding:2px 4px 0;font-weight:700}
+.sw{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);color:var(--tx);border-radius:999px;padding:6px 11px 6px 6px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer}
+.sw i{width:22px;height:22px;border-radius:50%;display:block;border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),inset 0 3px 5px rgba(255,255,255,.5)}
+.sw.on{outline:2px solid #fff;outline-offset:1px}
+#explodeRow{display:none;align-items:center;gap:10px;padding:4px 4px}
+#explodeRow input{flex:1}
+#info{position:fixed;left:12px;right:12px;bottom:calc(var(--safe-b) + 150px);display:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-size:13.5px;line-height:1.4}
+#info b{display:block;font-size:15px;margin-bottom:3px}
+#info button{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--mut);font-size:20px}
+.hot{position:fixed;transform:translate(-50%,-50%);pointer-events:auto;display:none;align-items:center;gap:0;cursor:pointer;z-index:3}
+.hot .dot{width:16px;height:16px;border-radius:50%;background:rgba(255,138,42,.95);border:2px solid #fff;box-shadow:0 0 0 4px rgba(255,138,42,.28),0 2px 6px rgba(0,0,0,.4)}
+.hot .tag{margin-left:6px;background:rgba(15,15,20,.82);border:1px solid var(--line);padding:3px 8px;border-radius:8px;font-size:11.5px;font-weight:600;white-space:nowrap;backdrop-filter:blur(8px)}
+.hot.left .tag{order:-1;margin-left:0;margin-right:6px}
+#compare{position:fixed;inset:0;background:rgba(5,5,8,.92);display:none;z-index:10;flex-direction:column;padding:calc(var(--safe-t) + 10px) 10px calc(var(--safe-b) + 10px)}
+#compare.on{display:flex}
+#compare .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#compare .hd b{font-size:16px}
+#cmpgrid{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;min-height:0}
+.cmp{position:relative;border-radius:12px;overflow:hidden;background:#f6f6f6;display:flex;align-items:center;justify-content:center;min-height:0}
+.cmp img,.cmp canvas{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.cmp span{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.65);color:#fff;font-size:10.5px;padding:2px 7px;border-radius:6px;font-weight:600}
+#cmpRef{grid-row:1;background:#fff}
+#notes{position:fixed;inset:0;background:rgba(5,5,8,.8);display:none;z-index:11;align-items:flex-end;justify-content:center}
+#notes.on{display:flex}
+#notes .sheet{background:#16161c;border:1px solid var(--line);border-radius:20px 20px 0 0;max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:18px 18px calc(var(--safe-b) + 18px);font-size:14px;line-height:1.45}
+#notes h2{margin:0 0 8px;font-size:18px}
+#notes h3{margin:14px 0 4px;font-size:14px;color:var(--acc)}
+#notes ul{margin:4px 0;padding-left:18px}
+#notes .x{float:right}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#0b0b0f;z-index:20;transition:opacity .5s}
+#load.hide{opacity:0;pointer-events:none}
+.spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:#fff;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--safe-t) + 70px);background:rgba(20,20,26,.85);border:1px solid var(--line);padding:7px 12px;border-radius:10px;font-size:12.5px;opacity:0;transition:opacity .3s;pointer-events:none}
+@media (max-width:700px){
+  #cmpgrid{grid-template-columns:1.25fr 1fr;grid-template-rows:1.35fr 1fr}
+  #cmpgrid .cmp:first-child{grid-column:1 / span 2}
+}
+@media (min-width:900px){
+ #panel{left:auto;right:16px;bottom:16px;width:360px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px;backdrop-filter:blur(18px)}
+ .row{flex-wrap:wrap;overflow:visible}
+ #info{left:auto;right:16px;width:360px;bottom:330px}
+ #title h1{font-size:24px}
+}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three.module.js",
+  "three/addons/": "./vendor/addons/",
+  "three-mesh-bvh": "./vendor/bvh/three-mesh-bvh.js",
+  "three-bvh-csg": "./vendor/bvh/three-bvh-csg.js"
+} }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="top">
+  <div id="title"><h1>iPhone 20 Pro</h1><p>Unofficial 3D concept based on the “iPhone 20 Pro” render and 2027 anniversary-iPhone rumours. Not an Apple product.</p></div>
+  <button class="chip" id="btnNotes">About</button>
+</div>
+<div id="panel">
+  <div class="lbl">Views</div>
+  <div class="row" id="views">
+    <button class="b" data-view="hero">Hero</button>
+    <button class="b" data-view="front">Front</button>
+    <button class="b" data-view="back">Back</button>
+    <button class="b" data-view="side">Side</button>
+    <button class="b" data-view="top">Top</button>
+    <button class="b" data-view="bottom">Bottom</button>
+    <button class="b" data-view="render">As render</button>
+  </div>
+  <div class="lbl">Finish</div>
+  <div class="row" id="swatches"></div>
+  <div class="row" id="tools">
+    <button class="b" id="tRotate">Auto-rotate</button>
+    <button class="b" id="tExplode">Exploded view</button>
+    <button class="b on" id="tLabels">Labels</button>
+    <button class="b on" id="tScreen">Screen on</button>
+    <button class="b" id="tLight">Studio: light</button>
+    <button class="b" id="tBloom">Glow</button>
+    <button class="b" id="tCompare">Compare with render</button>
+  </div>
+  <div id="explodeRow"><span class="lbl">Explode</span><input type="range" id="explodeSlider" min="0" max="100" value="100"></div>
+</div>
+<div id="info"><button aria-label="Close">×</button><b></b><span></span></div>
+<div id="compare">
+  <div class="hd"><b>Compare with the render</b><button class="chip" id="cmpClose">Done</button></div>
+  <div class="cmp" id="cmpRef" style="display:none"><span>Original render</span><img src="reference.png" alt="Original iPhone 20 Pro concept render"></div>
+  <div class="row" id="cmpTabs" style="display:none"></div>
+  <div id="cmpgrid"></div>
+</div>
+<div id="notes"><div class="sheet">
+  <button class="chip x" id="notesClose">Close</button>
+  <h2>About this model</h2>
+  <p>This is an <b>unofficial concept</b>. No “iPhone 20” exists yet; Apple’s 20th-anniversary iPhone is rumoured for autumn 2027, and the name is speculation. The model follows the supplied “iPhone 20 Pro” render, with the unseen faces filled in from recent rumours.</p>
+  <h3>Taken from the render</h3>
+  <ul>
+    <li>Polished silver frame with strongly rounded, pillowed edges that curve into the back.</li>
+    <li>Thin black band around the front glass.</li>
+    <li>Raised camera plateau at the top of the back, about a fifth of the way down.</li>
+    <li>Bright orange elongated button on the side, with a long flush pill-shaped control below it.</li>
+    <li>Top edge: a small mic hole and a long recessed pill.</li>
+    <li>Bottom edge: USB-C in the centre, a tiny hole each side, and two grids of staggered speaker holes.</li>
+    <li>Three small slots visible at the bottom of the side view.</li>
+  </ul>
+  <h3>Inferred from rumours or current iPhones</h3>
+  <ul>
+    <li>Front: quad-curved, edge-to-edge glass with very thin bezels (Gurman, Ice Universe, Fixed Focus Digital, Nov 2026). A narrow Dynamic Island is kept, as leaked screen-protector samples show.</li>
+    <li>Back: frosted glass that curves into the frame on all four sides, with the Apple logo and MagSafe ring.</li>
+    <li>Camera plateau: full-width, with three lenses in a triangle, flash, LiDAR and mic, based on the iPhone 17 Pro. Rumours mention a 200MP main camera.</li>
+    <li>The other side gets volume up/down, following current iPhones. Buttons are shown as solid-state, as rumoured.</li>
+    <li>Orange button = Action button, lower pill = Camera Control (solid-state buttons are rumoured).</li>
+    <li>Size about 150 × 72 × 8.5 mm, with the plateau adding about 2 mm.</li>
+    <li>Internals in the exploded view (battery, logic board, cameras, Taptic Engine, speakers) are simplified representations.</li>
+  </ul>
+  <h3>Controls</h3>
+  <p>Drag to spin, pinch or scroll to zoom, two-finger drag to pan. Tap an orange dot to read about a part.</p>
+</div></div>
+<div id="toast"></div>
+<div id="load"><div class="spin"></div><div style="font-size:13px;color:#aaa">Building the iPhone 20 Pro…</div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { Brush, Evaluator, SUBTRACTION } from 'three-bvh-csg';
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+const isMobile = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
+renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 2 : 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 1, 3000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 60;
+controls.maxDistance = 2500;
+controls.autoRotateSpeed = 1.4;
+
+// ---------- environment ----------
+const pmrem = new THREE.PMREMGenerator(renderer);
+function studioEnv(dark) {
+  // A custom studio: bright soft boxes for long polished-metal highlights
+  const s = new THREE.Scene();
+  const room = new RoomEnvironment();
+  s.add(room);
+  const box = (w, h, x, y, z, inten, col = 0xffffff) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col }));
+    m.material.color.multiplyScalar(inten);
+    m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m);
+  };
+  if (!dark) {
+    box(6, 30, -18, 6, 4, 6);
+    box(5, 30, 18, 4, -3, 5);
+    box(30, 4, 0, 20, 0, 4);
+    box(40, 40, 0, -20, 0, 0.9, 0xdfe3ea);
+  } else {
+    box(3, 30, -18, 6, 4, 9, 0xdfe8ff);
+    box(2.2, 30, 18, 4, -3, 7, 0xffe2c8);
+    box(30, 2, 0, 20, 0, 5);
+    room.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if (o.material.color) o.material.color.multiplyScalar(0.25); } });
+  }
+  const t = pmrem.fromScene(s, 0.02);
+  return t.texture;
+}
+const envLight = studioEnv(false);
+const envDark = studioEnv(true);
+scene.environment = envLight;
+
+// ---------- lights & floor ----------
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.position.set(-60, 120, 90);
+key.castShadow = true;
+key.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
+key.shadow.camera.left = -120; key.shadow.camera.right = 120; key.shadow.camera.top = 140; key.shadow.camera.bottom = -140;
+key.shadow.camera.near = 10; key.shadow.camera.far = 500;
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.4; key.shadow.radius = 6;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5);
+fill.position.set(80, 40, -60);
+scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x888888, 0.35));
+
+const floorY = -78;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.ShadowMaterial({ opacity: 0.28 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = floorY; floor.receiveShadow = true;
+scene.add(floor);
+const bgLight = new THREE.Color(0xe9e9ec), bgDark = new THREE.Color(0x0b0b0f);
+scene.background = bgLight.clone();
+const floorGlow = new THREE.Mesh(new THREE.CircleGeometry(420, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 }));
+floorGlow.rotation.x = -Math.PI / 2; floorGlow.position.y = floorY - 0.05; scene.add(floorGlow);
+
+// ---------- helpers ----------
+const MM = 1;
+function rrShape(w, h, r, path = new THREE.Shape()) {
+  const x = -w / 2, y = -h / 2;
+  path.moveTo(x + r, y);
+  path.lineTo(x + w - r, y);
+  path.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false);
+  path.lineTo(x + w, y + h - r);
+  path.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
+  path.lineTo(x + r, y + h);
+  path.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false);
+  path.lineTo(x, y + r);
+  path.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false);
+  return path;
+}
+function rrHole(w, h, r, cx = 0, cy = 0) {
+  const p = new THREE.Path();
+  const x = cx - w / 2, y = cy - h / 2;
+  p.moveTo(x + r, y);
+  p.lineTo(x + w - r, y);
+  p.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false);
+  p.lineTo(x + w, y + h - r);
+  p.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
+  p.lineTo(x + r, y + h);
+  p.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false);
+  p.lineTo(x, y + r);
+  p.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false);
+  return p;
+}
+function circleHole(r, cx, cy, seg = 28) { const p = new THREE.Path(); p.absarc(cx, cy, r, 0, Math.PI * 2, true); return p; }
+
+// Extruded rounded-rect plate in XY, thickness along Z, centred on z=0.
+function plate(w, h, r, thick, bevel, opts = {}) {
+  const shape = rrShape(w - 2 * bevel, h - 2 * bevel, Math.max(0.3, r - bevel));
+  if (opts.holes) for (const hh of opts.holes) shape.holes.push(hh);
+  const g = new THREE.ExtrudeGeometry(shape, {
+    depth: Math.max(0.01, thick - 2 * bevel), bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel,
+    bevelSegments: opts.bevelSegments || 8, curveSegments: opts.curveSegments || 28, steps: 1
+  });
+  g.translate(0, 0, -(thick - 2 * bevel) / 2);
+  g.computeVertexNormals();
+  return g;
+}
+// Curved glass: rounded rect outline whose surface bulges toward the rim (quad-curve), facing +Z.
+function curvedGlass(w, h, r, curveW, curveD, thick, seg = 40) {
+  const shape = rrShape(w, h, r);
+  const pts = shape.getPoints(seg);
+  const contour = pts.map(p => new THREE.Vector2(p.x, p.y));
+  const tris = THREE.ShapeUtils.triangulateShape(contour, []);
+  // rings: inset distances from edge
+  const inset = [0, 0.25, 0.6, 1.1, 1.8, 2.6, 3.6, curveW];
+  const pos = [], uv = [], idx = [];
+  const n = contour.length;
+  // signed distance approx: compute inward offset by scaling toward centre along local normal
+  const normals = [];
+  for (let i = 0; i < n; i++) {
+    const p0 = contour[(i - 1 + n) % n], p1 = contour[i], p2 = contour[(i + 1) % n];
+    const tx = p2.x - p0.x, ty = p2.y - p0.y; const l = Math.hypot(tx, ty) || 1;
+    let nx = ty / l, ny = -tx / l; // points right of direction
+    // ensure inward (toward 0,0 roughly): check orientation
+    normals.push([nx, ny]);
+  }
+  // determine orientation
+  let area = 0; for (let i = 0; i < n; i++) { const a = contour[i], b = contour[(i + 1) % n]; area += a.x * b.y - b.x * a.y; }
+  const sgn = area > 0 ? -1 : 1; // if CCW, right normal is outward
+  const rings = [];
+  for (const d of inset) {
+    const ring = [];
+    for (let i = 0; i < n; i++) {
+      const p = contour[i];
+      const f = d / curveW; // 0 at edge, 1 at end of curve
+      const z = -curveD * Math.pow(Math.max(0, 1 - f), 2.2);
+      ring.push([p.x + normals[i][0] * sgn * d * -1 * -1 * (area > 0 ? 1 : -1) * 0 + 0, p.y, z, d]);
+    }
+    rings.push(ring);
+  }
+  // Simpler & robust: offset by moving each boundary point toward centre proportionally near corners is imperfect.
+  // Use polygon offset via normals with inward sign:
+  for (let k = 0; k < rings.length; k++) {
+    for (let i = 0; i < n; i++) {
+      const p = contour[i];
+      const inward = area > 0 ? 1 : -1; // left normal is inward for CCW
+      const tx = contour[(i + 1) % n].x - contour[(i - 1 + n) % n].x, ty = contour[(i + 1) % n].y - contour[(i - 1 + n) % n].y;
+      const l = Math.hypot(tx, ty) || 1;
+      const nx = -ty / l * inward, ny = tx / l * inward;
+      rings[k][i][0] = p.x + nx * inset[k];
+      rings[k][i][1] = p.y + ny * inset[k];
+    }
+  }
+  const zAt = d => { const f = Math.min(1, d / curveW); return -curveD * Math.pow(1 - f, 2.2); };
+  for (let k = 0; k < rings.length; k++) for (let i = 0; i < n; i++) { pos.push(rings[k][i][0], rings[k][i][1], rings[k][i][2]); uv.push(rings[k][i][0] / w + 0.5, rings[k][i][1] / h + 0.5); }
+  for (let k = 0; k < rings.length - 1; k++) for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    const a = k * n + i, b = k * n + j, c = (k + 1) * n + j, d = (k + 1) * n + i;
+    idx.push(a, d, c, a, c, b);
+  }
+  // interior fan from inset ring to centre
+  const base = rings.length * n;
+  const inner = rings[rings.length - 1];
+  for (let i = 0; i < n; i++) { pos.push(inner[i][0], inner[i][1], 0); uv.push(inner[i][0] / w + 0.5, inner[i][1] / h + 0.5); }
+  const cIdx = base + n; pos.push(0, 0, 0); uv.push(0.5, 0.5);
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; idx.push(base + i, cIdx, base + j); }
+  // back face (flat) + side wall for thickness
+  const backStart = pos.length / 3;
+  for (let i = 0; i < n; i++) { pos.push(contour[i].x, contour[i].y, -curveD - thick); uv.push(0, 0); }
+  const bc = pos.length / 3; pos.push(0, 0, -curveD - thick); uv.push(0, 0);
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; idx.push(backStart + i, backStart + j, bc); idx.push(i, j, backStart + j, i, backStart + j, backStart + i); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+// ---------- dimensions (mm) ----------
+const W = 72, H = 150, T = 8.5, R = 12.2;
+const BEV = 3.05;            // edge rounding radius of the pillow
+const PLAT_TOP = 4.6, PLAT_H = 22.4, PLAT_D = 2.0; // plateau from top of phone
+
+// ---------- materials ----------
+const FINISHES = [
+  { id: 'silver', name: 'Silver', frame: 0xe6e7ea, back: 0xd9dadd, rough: 0.16, sw: 'linear-gradient(135deg,#ffffff,#b9bcc2)' },
+  { id: 'gold', name: 'Gold', frame: 0xe8cf9e, back: 0xe3cfa8, rough: 0.16, sw: 'linear-gradient(135deg,#fbe9c4,#c9a76a)' },
+  { id: 'black', name: 'Space Black', frame: 0x4a4b4f, back: 0x2a2b2e, rough: 0.2, sw: 'linear-gradient(135deg,#5c5d62,#1c1c1f)' },
+  { id: 'blue', name: 'Deep Blue', frame: 0x3d4f73, back: 0x2e3d5c, rough: 0.2, sw: 'linear-gradient(135deg,#5f77a6,#22304d)' },
+  { id: 'titanium', name: 'Natural Titanium', frame: 0xbdb6ac, back: 0xa9a39a, rough: 0.36, sw: 'linear-gradient(135deg,#d8d2c9,#8f8980)' },
+  { id: 'orange', name: 'Cosmic Orange', frame: 0xd9743a, back: 0xc86a34, rough: 0.22, sw: 'linear-gradient(135deg,#f39a5f,#b5551f)' },
+];
+const matFrame = new THREE.MeshPhysicalMaterial({ color: 0xe6e7ea, metalness: 1.0, roughness: 0.16, clearcoat: 0.6, clearcoatRoughness: 0.08, envMapIntensity: 1.25 });
+const matBack = new THREE.MeshPhysicalMaterial({ color: 0xd9dadd, metalness: 0.0, roughness: 0.34, clearcoat: 0.8, clearcoatRoughness: 0.18, envMapIntensity: 0.9, side: THREE.DoubleSide });
+const matPlateau = new THREE.MeshPhysicalMaterial({ color: 0xdfe0e3, metalness: 0.15, roughness: 0.3, clearcoat: 0.9, clearcoatRoughness: 0.12, side: THREE.DoubleSide });
+const matBlack = new THREE.MeshPhysicalMaterial({ color: 0x050506, metalness: 0.2, roughness: 0.25, clearcoat: 1 });
+const matDark = new THREE.MeshStandardMaterial({ color: 0x070708, roughness: 0.8, metalness: 0.1 });
+const matHoleWall = new THREE.MeshStandardMaterial({ color: 0x111113, roughness: 0.6, metalness: 0.3 });
+const matRing = new THREE.MeshPhysicalMaterial({ color: 0xd8d9dd, metalness: 1, roughness: 0.12, clearcoat: 1 });
+const matLensGlass = new THREE.MeshPhysicalMaterial({ color: 0x05060c, metalness: 0.1, roughness: 0.02, clearcoat: 1, clearcoatRoughness: 0.0, reflectivity: 1, iridescence: 0.6, iridescenceIOR: 1.6, iridescenceThicknessRange: [120, 420] });
+const matLensInner = new THREE.MeshPhysicalMaterial({ color: 0x0b1230, metalness: 0.6, roughness: 0.08, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.8, iridescenceThicknessRange: [200, 600] });
+const matPupil = new THREE.MeshPhysicalMaterial({ color: 0x010104, roughness: 0.0, metalness: 0.2, clearcoat: 1 });
+const matOrange = new THREE.MeshPhysicalMaterial({ color: 0xff5a0a, metalness: 0.35, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08, emissive: 0x3a1000 });
+const matPill = new THREE.MeshPhysicalMaterial({ color: 0xd4d5d9, metalness: 0.9, roughness: 0.3, clearcoat: 0.5 });
+const matFrontGlass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.02, transparent: true, opacity: 0.07, clearcoat: 1, depthWrite: false, envMapIntensity: 1.6 });
+
+// ---------- phone root ----------
+const phone = new THREE.Group();
+scene.add(phone);
+const parts = {}; // named groups for explosion
+
+// body: pillow-edged slab
+const dispW0 = W - 2.2, dispH0 = H - 2.2, dispR0 = R - 1.1;
+const bodyGeoRaw = plate(W, H, R, T, BEV, { bevelSegments: 14, curveSegments: 36 });
+
+// cutters
+const cutters = [];
+function addCutter(geo) { const b = new Brush(geo); b.updateMatrixWorld(); cutters.push(b); }
+// bottom speaker holes: staggered grid, 3 columns
+const holeR = 0.62;
+const colX = [-2.05, 0, 2.05];
+const rowPitch = 1.9;
+function gridRows(yStart, count) { const a = []; for (let i = 0; i < count; i++) a.push(yStart + i * rowPitch); return a; }
+// phone width coords: x across width. bottom view: grids on both sides of USB-C.
+const speakerHoles = [];
+// rows run along the phone's width (x), 3 staggered columns across the thickness (z)
+for (const side of [-1, 1]) {
+  for (let c = 0; c < 3; c++) {
+    const zc = (c - 1) * 1.65;
+    const stagger = c % 2 === 1;
+    const n = stagger ? 9 : 10;
+    for (let i = 0; i < n; i++) {
+      const x = side * (12.6 + i * rowPitch + (stagger ? rowPitch / 2 : 0));
+      speakerHoles.push([x, zc]);
+    }
+  }
+}
+for (const [x, y] of speakerHoles) {
+  const g = new THREE.CylinderGeometry(holeR, holeR * 0.92, 6, 20);
+  g.translate(x, -H / 2 + 1.5, y);
+  addCutter(g);
+}
+// tiny holes beside USB-C
+for (const x of [-5.6, 5.6]) { const g = new THREE.CylinderGeometry(0.42, 0.4, 6, 16); g.translate(x, -H / 2 + 1.5, 0); addCutter(g); }
+// USB-C port
+{
+  const s = rrShape(8.6, 2.9, 1.45);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 7.2, bevelEnabled: false, curveSegments: 16 });
+  g.rotateX(-Math.PI / 2); // extrude along +Y? rotateX(+90) maps z->-y ; we'll just translate
+  g.translate(0, -H / 2 - 0.6, 0);
+  addCutter(g);
+}
+// top mic
+{ const g = new THREE.CylinderGeometry(0.5, 0.5, 6, 18); g.translate(-17.5, H / 2 - 1.5, 0.2); addCutter(g); }
+// top recessed pill
+{
+  const s = rrShape(20.5, 3.3, 1.65);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 1.4, bevelEnabled: true, bevelThickness: 0.25, bevelSize: 0.25, bevelSegments: 3, curveSegments: 16 });
+  g.rotateX(Math.PI / 2);
+  g.translate(1.5, H / 2 + 0.25, 0);
+  addCutter(g);
+}
+// side slots at bottom (the three small marks in the side view) on right side
+for (const z of [-2.3, 0, 2.3]) {
+  const s = rrShape(1.5, 0.55, 0.27);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 3, bevelEnabled: false, curveSegments: 8 });
+  g.rotateY(Math.PI / 2); g.rotateZ(Math.PI / 2);
+  g.translate(W / 2 + 0.6 - 3 + 3, -H / 2 + 0.9, z);
+  addCutter(g);
+}
+
+{
+  const s = rrShape(dispW0 + 0.1, dispH0 + 0.1, dispR0);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 4, bevelEnabled: false, curveSegments: 36 });
+  g.translate(0, 0, T / 2 - 0.3);
+  addCutter(g);
+}
+let bodyGeo = bodyGeoRaw;
+try {
+  const ev = new Evaluator();
+  ev.attributes = ['position', 'normal', 'uv'];
+  let body = new Brush(bodyGeoRaw, matFrame);
+  body.updateMatrixWorld();
+  for (const c of cutters) {
+    body = ev.evaluate(body, c, SUBTRACTION);
+    body.updateMatrixWorld();
+  }
+  bodyGeo = body.geometry;
+} catch (e) { console.error('CSG failed', e); }
+const bodyMesh = new THREE.Mesh(bodyGeo, matFrame);
+bodyMesh.castShadow = true; bodyMesh.receiveShadow = true;
+phone.add(bodyMesh);
+parts.body = bodyMesh;
+
+// dark liners inside holes for depth
+function liner(r, depth, axis, x, y, z) {
+  const g = new THREE.CylinderGeometry(r, r, depth, 18, 1, true);
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x030304, roughness: 0.9, side: THREE.BackSide }));
+  if (axis === 'x') g.rotateZ(Math.PI / 2);
+  m.position.set(x, y, z); phone.add(m); return m;
+}
+for (const [x, y] of speakerHoles) liner(holeR * 0.98, 3.2, 'y', x, -H / 2 + 2.3, y);
+// The CSG left the outer skin across the speaker holes and the hole walls protrude ~1.5 mm past the bottom face,
+// so cap each protruding tube at its outer end with a dark disc (and a short dark liner) to read as a real hole.
+const holeCapMat = new THREE.MeshBasicMaterial({ color: 0x050506 });
+for (const [x, y] of speakerHoles) {
+  const d = new THREE.Mesh(new THREE.CircleGeometry(holeR * 1.0, 24), holeCapMat); d.rotation.x = Math.PI / 2; d.position.set(x, -H / 2 - 1.44, y); phone.add(d);
+  const w = new THREE.Mesh(new THREE.CylinderGeometry(holeR * 0.97, holeR * 0.97, 1.5, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0x0b0b0d, side: THREE.BackSide })); w.position.set(x, -H / 2 - 0.72, y); phone.add(w);
+}
+for (const x of [-5.6, 5.6]) { liner(0.41, 3, 'y', x, -H / 2 + 2.2, 0); const d = new THREE.Mesh(new THREE.CircleGeometry(0.43, 18), holeCapMat); d.rotation.x = Math.PI / 2; d.position.set(x, -H / 2 - 1.44, 0); phone.add(d); }
+{ const g = new THREE.CylinderGeometry(0.49, 0.49, 4, 16, 1, true); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x030304, roughness: 0.9, side: THREE.BackSide })); m.position.set(-17.5, H / 2 - 2, 0.2); phone.add(m); }
+{ const d = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20), holeCapMat); d.rotation.x = -Math.PI / 2; d.position.set(-17.5, H / 2 + 1.44, 0.2); phone.add(d); }
+// top recessed pill: the CSG left the skin over the recess, so draw the recess floor just above the top face
+{
+  const fl = new THREE.Mesh(plate(20.3, 3.1, 1.55, 0.04, 0.01, { curveSegments: 16 }), new THREE.MeshPhysicalMaterial({ color: 0xb9bbc1, metalness: 1, roughness: 0.38, clearcoat: 0.3 }));
+  fl.rotation.x = -Math.PI / 2; fl.position.set(1.5, H / 2 + 0.03, 0); phone.add(fl);
+  const rimShape = rrShape(21.3, 4.1, 2.05); rimShape.holes.push(rrHole(20.3, 3.1, 1.55));
+  const rim = new THREE.Mesh(new THREE.ShapeGeometry(rimShape, 16), new THREE.MeshStandardMaterial({ color: 0x8e9096, metalness: 1, roughness: 0.3 }));
+  rim.rotation.x = -Math.PI / 2; rim.position.set(1.5, H / 2 + 0.02, 0); phone.add(rim);
+}
+// USB-C interior
+{
+  const g = plate(8.5, 2.8, 1.4, 6.5, 0.05, { curveSegments: 16 });
+  g.rotateX(Math.PI / 2);
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 0.7 }));
+  m.position.set(0, -H / 2 + 3.2, 0); phone.add(m);
+  const tongue = new THREE.Mesh(plate(6.6, 0.7, 0.35, 5.2, 0.05, { curveSegments: 8 }), new THREE.MeshStandardMaterial({ color: 0x1c1c20, roughness: 0.5 }));
+  tongue.rotation.x = Math.PI / 2; tongue.position.set(0, -H / 2 + 3.0, 0); phone.add(tongue);
+  const contacts = new THREE.Mesh(new THREE.BoxGeometry(5.8, 3.5, 0.05), new THREE.MeshStandardMaterial({ color: 0xc9a34a, metalness: 1, roughness: 0.35 }));
+  contacts.position.set(0, -H / 2 + 3.2, 0.38); phone.add(contacts);
+  // port rim
+  const rimShape = rrShape(9.2, 3.5, 1.75); rimShape.holes.push(rrHole(8.6, 2.9, 1.45));
+  const rimG = new THREE.ExtrudeGeometry(rimShape, { depth: 0.25, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 2, curveSegments: 16 });
+  rimG.rotateX(Math.PI / 2);
+  const rim = new THREE.Mesh(rimG, matRing); rim.position.set(0, -H / 2 - 0.02 + 0.25, 0); phone.add(rim);
+}
+// top pill interior
+{
+  const g = plate(20.2, 3.0, 1.5, 0.3, 0.05, { curveSegments: 16 }); g.rotateX(Math.PI / 2);
+  const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ color: 0x8e9096, metalness: 0.8, roughness: 0.45 }));
+  m.position.set(1.5, H / 2 - 1.1, 0); phone.add(m);
+}
+
+// ---------- front: black band, display, glass ----------
+const frontGroup = new THREE.Group(); phone.add(frontGroup); parts.front = frontGroup;
+const frontZ = T / 2;
+// black band: thin ring just under the glass edge
+{
+  const shape = rrShape(W - 0.5, H - 0.5, R - 0.25);
+  shape.holes.push(rrHole(W - 2.3, H - 2.3, R - 1.15));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: false, curveSegments: 36 });
+  const m = new THREE.Mesh(g, matBlack); m.position.z = frontZ + 0.2; frontGroup.add(m);
+}
+// display canvas
+function makeScreenTexture(on) {
+  const cw = 786, ch = 1638;
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+  const g = cv.getContext('2d');
+  // rounded screen mask
+  const rad = 118;
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  g.fillStyle = '#000'; g.fillRect(0, 0, cw, ch);
+  if (!on) { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+  g.save(); rr(0, 0, cw, ch, rad); g.clip();
+  // wallpaper: flowing silk waves
+  const bg = g.createLinearGradient(0, 0, cw, ch);
+  bg.addColorStop(0, '#0b1a3a'); bg.addColorStop(0.45, '#1d2f6b'); bg.addColorStop(0.75, '#4a2a6e'); bg.addColorStop(1, '#0a0a1c');
+  g.fillStyle = bg; g.fillRect(0, 0, cw, ch);
+  const waves = [
+    ['rgba(255,150,80,0.55)', 0.62, 160, 0], ['rgba(255,90,120,0.45)', 0.70, 210, 1.3], ['rgba(90,170,255,0.5)', 0.55, 240, 2.2],
+    ['rgba(180,120,255,0.45)', 0.80, 190, 0.6], ['rgba(255,210,140,0.35)', 0.66, 120, 3.1]
+  ];
+  for (const [col, yf, amp, ph] of waves) {
+    g.beginPath(); g.moveTo(0, ch);
+    for (let x = 0; x <= cw; x += 8) {
+      const y = ch * yf + Math.sin(x / cw * 4.2 + ph) * amp + Math.sin(x / cw * 9 + ph * 2) * amp * 0.25;
+      g.lineTo(x, y);
+    }
+    g.lineTo(cw, ch); g.closePath();
+    const grd = g.createLinearGradient(0, ch * yf - amp, 0, ch);
+    grd.addColorStop(0, col); grd.addColorStop(1, 'rgba(10,10,30,0)');
+    g.fillStyle = grd; g.fill();
+  }
+  const glow = g.createRadialGradient(cw * 0.7, ch * 0.35, 10, cw * 0.7, ch * 0.35, 520);
+  glow.addColorStop(0, 'rgba(140,190,255,0.35)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, cw, ch);
+  // status icons (simple generic)
+  g.fillStyle = '#fff';
+  g.font = '600 30px -apple-system, "SF Pro Text", Inter, Helvetica, Arial, sans-serif';
+  // signal bars
+  for (let i = 0; i < 4; i++) { g.fillStyle = i < 3 ? '#fff' : 'rgba(255,255,255,.4)'; g.fillRect(cw - 190 + i * 13, 70 - i * 7, 9, 12 + i * 7); }
+  // wifi
+  g.strokeStyle = '#fff'; g.lineWidth = 5; g.lineCap = 'round';
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(cw - 118, 72, 7 + i * 9, Math.PI * 1.25, Math.PI * 1.75); g.stroke(); }
+  // battery
+  g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 3; rr(cw - 88, 50, 50, 26, 7); g.stroke();
+  g.fillStyle = '#fff'; rr(cw - 84, 54, 36, 18, 4); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.6)'; rr(cw - 35, 58, 4, 10, 2); g.fill();
+  // date & time
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+  g.textAlign = 'center';
+  g.fillStyle = 'rgba(255,255,255,.92)';
+  g.font = '600 40px -apple-system, "SF Pro Text", Inter, Helvetica, Arial, sans-serif';
+  g.fillText(dateStr, cw / 2, 215);
+  g.font = '300 210px -apple-system, "SF Pro Display", Inter, Helvetica, Arial, sans-serif';
+  g.fillStyle = 'rgba(255,255,255,.95)';
+  g.fillText(timeStr, cw / 2, 420);
+  // lock glyph
+  g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 5;
+  g.beginPath(); g.arc(cw / 2, 128, 11, Math.PI, 0); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.9)'; rr(cw / 2 - 15, 128, 30, 24, 5); g.fill();
+  // widgets row (generic)
+  g.fillStyle = 'rgba(255,255,255,.14)';
+  rr(cw / 2 - 250, 470, 230, 110, 34); g.fill(); rr(cw / 2 + 20, 470, 230, 110, 34); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.9)'; g.textAlign = 'left';
+  g.font = '600 30px -apple-system, Inter, Helvetica, Arial, sans-serif';
+  g.fillText('Kent', cw / 2 - 225, 515); g.font = '300 44px -apple-system, Inter, Helvetica, Arial, sans-serif'; g.fillText('9°  Cloudy', cw / 2 - 225, 560);
+  g.font = '600 30px -apple-system, Inter, Helvetica, Arial, sans-serif'; g.fillText('Calendar', cw / 2 + 45, 515); g.font = '400 30px -apple-system, Inter, Helvetica, Arial, sans-serif'; g.fillText('No more events', cw / 2 + 45, 556);
+  // Dynamic Island
+  g.fillStyle = '#000'; rr(cw / 2 - 118, 52, 236, 68, 34); g.fill();
+  g.fillStyle = '#0a0d1a'; g.beginPath(); g.arc(cw / 2 + 80, 86, 17, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#16213f'; g.beginPath(); g.arc(cw / 2 + 80, 86, 8, 0, Math.PI * 2); g.fill();
+  // bottom controls
+  for (const cx of [120, cw - 120]) {
+    g.fillStyle = 'rgba(30,30,40,.45)'; g.beginPath(); g.arc(cx, ch - 150, 58, 0, Math.PI * 2); g.fill();
+  }
+  // torch icon
+  g.fillStyle = '#fff'; rr(108, ch - 182, 24, 22, 4); g.fill(); g.fillRect(114, ch - 160, 12, 36);
+  // camera icon
+  g.fillStyle = '#fff'; rr(cw - 146, ch - 170, 52, 40, 8); g.fill(); g.fillRect(cw - 132, ch - 180, 24, 12);
+  g.fillStyle = 'rgba(30,30,40,.9)'; g.beginPath(); g.arc(cw - 120, ch - 150, 12, 0, Math.PI * 2); g.fill();
+  // home indicator
+  g.fillStyle = 'rgba(255,255,255,.9)'; rr(cw / 2 - 140, ch - 42, 280, 12, 6); g.fill();
+  g.restore();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+const screenOnTex = makeScreenTexture(true), screenOffTex = makeScreenTexture(false);
+setInterval(() => { if (screenOn) { const t = makeScreenTexture(true); matScreen.map = t; matScreen.needsUpdate = true; } }, 20000);
+let screenOn = true;
+const matScreen = new THREE.MeshBasicMaterial({ map: screenOnTex, side: THREE.DoubleSide, toneMapped: true });
+matScreen.color.setScalar(1.0);
+// curved display surface
+const dispW = W - 2.2, dispH = H - 2.2, dispR = R - 1.1;
+const dispGeo = curvedGlass(dispW, dispH, dispR, 3.2, 0.75, 0.05, 44);
+// fix uv orientation: curvedGlass uv uses x/w; fine
+const display = new THREE.Mesh(dispGeo, matScreen);
+display.position.z = frontZ + 0.27; frontGroup.add(display);
+// black underlay behind display edges
+{
+  const m = new THREE.Mesh(plate(dispW + 0.2, dispH + 0.2, dispR, 0.1, 0.02), matBlack); m.position.z = frontZ - 0.75; frontGroup.add(m); // behind the curved display (was coplanar -> moire when exploded)
+}
+// front cover glass (curved), subtle reflection
+const glassGeo = curvedGlass(W - 0.35, H - 0.35, R - 0.18, 4.2, 1.05, 0.3, 48);
+const coverGlass = new THREE.Mesh(glassGeo, matFrontGlass);
+coverGlass.position.z = frontZ + 0.42; coverGlass.renderOrder = 5; frontGroup.add(coverGlass);
+
+// ---------- back glass ----------
+const backGroup = new THREE.Group(); phone.add(backGroup); parts.back = backGroup;
+{
+  const g = curvedGlass(W - 1.2, H - 1.2, R - 0.6, 4.0, 1.0, 0.3, 48);
+  g.rotateY(Math.PI); // face -Z
+  const m = new THREE.Mesh(g, matBack); m.position.z = -frontZ + 0.02; backGroup.add(m);
+  // inner face of the back glass (seen in the exploded view from the front): slightly darker frosted liner with a rim,
+  // so the panel reads against the light studio background
+  {
+    const liner = new THREE.Mesh(plate(W - 1.4, H - 1.4, R - 0.7, 0.3, 0.05), new THREE.MeshPhysicalMaterial({ color: 0xb4b6bc, metalness: 0.05, roughness: 0.5, clearcoat: 0.4 }));
+    liner.position.z = -frontZ + 1.36; backGroup.add(liner);
+    const rimShape = rrShape(W - 1.2, H - 1.2, R - 0.6); rimShape.holes.push(rrHole(W - 4.2, H - 4.2, R - 2.1));
+    const rim = new THREE.Mesh(new THREE.ShapeGeometry(rimShape, 24), new THREE.MeshStandardMaterial({ color: 0x8c8e95, metalness: 0.6, roughness: 0.35 }));
+    rim.position.z = -frontZ + 1.40; backGroup.add(rim);
+  }
+}
+// Apple-style logo (generic apple silhouette drawn on canvas) & MagSafe ring as subtle etchings
+function logoTexture() {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512; const g = cv.getContext('2d');
+  g.clearRect(0, 0, 512, 512);
+  g.fillStyle = '#fff';
+  g.save(); g.translate(256, 270); g.scale(1.0, 1.0);
+  g.beginPath();
+  g.moveTo(0, -110);
+  g.bezierCurveTo(-30, -140, -110, -140, -135, -70);
+  g.bezierCurveTo(-160, 0, -120, 120, -60, 135);
+  g.bezierCurveTo(-30, 142, -15, 128, 0, 128);
+  g.bezierCurveTo(15, 128, 30, 142, 60, 135);
+  g.bezierCurveTo(120, 120, 160, 0, 135, -70);
+  g.bezierCurveTo(110, -140, 30, -140, 0, -110);
+  g.closePath(); g.fill();
+  // bite
+  g.globalCompositeOperation = 'destination-out';
+  g.beginPath(); g.arc(128, -20, 40, 0, Math.PI * 2); g.fill();
+  g.globalCompositeOperation = 'source-over';
+  g.beginPath(); g.moveTo(8, -128); g.bezierCurveTo(10, -175, 45, -200, 70, -196); g.bezierCurveTo(70, -160, 40, -128, 8, -128); g.fill();
+  g.restore();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+{
+  const logo = new THREE.Mesh(new THREE.PlaneGeometry(17, 17), new THREE.MeshPhysicalMaterial({ map: logoTexture(), transparent: true, color: 0xffffff, metalness: 0.9, roughness: 0.18, opacity: 0.85, depthWrite: false }));
+  logo.rotation.y = Math.PI; logo.position.set(0, -6, -frontZ - 0.03); backGroup.add(logo); parts.logo = logo;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(20.5, 21.1, 96), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.13, metalness: 0.6, roughness: 0.3, depthWrite: false }));
+  ring.rotation.y = Math.PI; ring.position.set(0, -6, -frontZ - 0.03); backGroup.add(ring); parts.ring = ring;
+}
+
+// ---------- camera plateau ----------
+const camGroup = new THREE.Group(); phone.add(camGroup); parts.cam = camGroup;
+const platW = W - 1.6, platCY = H / 2 - PLAT_TOP - PLAT_H / 2;
+{
+  const g = plate(platW, PLAT_H, 8.5, PLAT_D + 1.2, 0.9, { bevelSegments: 8, curveSegments: 28 });
+  const m = new THREE.Mesh(g, matPlateau); m.position.set(0, platCY, -frontZ - PLAT_D / 2 + 0.6); m.castShadow = true; camGroup.add(m);
+}
+const platBackZ = -frontZ - PLAT_D;
+function lens(x, y, rad) {
+  const grp = new THREE.Group(); grp.position.set(x, y, platBackZ);
+  // outer metal ring
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(rad + 1.25, rad + 1.45, 1.25, 64), matRing);
+  ring.rotation.x = Math.PI / 2; ring.position.z = -0.6; grp.add(ring);
+  const ringTop = new THREE.Mesh(new THREE.TorusGeometry(rad + 0.95, 0.32, 16, 64), matRing); ringTop.position.z = -1.2; grp.add(ringTop);
+  // black bezel
+  const bez = new THREE.Mesh(new THREE.CylinderGeometry(rad + 0.55, rad + 0.7, 1.1, 64), matBlack); bez.rotation.x = Math.PI / 2; bez.position.z = -0.75; grp.add(bez);
+  // lens glass
+  const glass = new THREE.Mesh(new THREE.CircleGeometry(rad + 0.5, 64), matLensGlass); glass.rotation.y = Math.PI; glass.position.z = -1.31; grp.add(glass);
+  // inner elements
+  const inner = new THREE.Mesh(new THREE.RingGeometry(rad * 0.55, rad * 0.95, 64), matLensInner); inner.rotation.y = Math.PI; inner.position.z = -1.32; grp.add(inner);
+  const pupil = new THREE.Mesh(new THREE.CircleGeometry(rad * 0.52, 48), matPupil); pupil.rotation.y = Math.PI; pupil.position.z = -1.33; grp.add(pupil);
+  const glint = new THREE.Mesh(new THREE.RingGeometry(rad * 0.2, rad * 0.27, 48), new THREE.MeshBasicMaterial({ color: 0x3d5cff, transparent: true, opacity: 0.35 })); glint.rotation.y = Math.PI; glint.position.z = -1.34; grp.add(glint);
+  camGroup.add(grp); return grp;
+}
+// triangle: two lenses on left column, one to the right (iPhone 17 Pro style), seen from back (x mirrored)
+const LX = 19.5, LY1 = platCY + 5.2, LY2 = platCY - 5.2;
+lens(LX, LY1, 5.0); lens(LX, LY2, 5.0); lens(LX - 10.6, platCY, 5.0);
+// flash
+{
+  const fx = -20.5, fy = platCY + 5.0;
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.1, 0.5, 48), matRing); ring.rotation.x = Math.PI / 2; ring.position.set(fx, fy, platBackZ - 0.2); camGroup.add(ring);
+  const fl = new THREE.Mesh(new THREE.CircleGeometry(2.55, 48), new THREE.MeshPhysicalMaterial({ color: 0xfff3d6, roughness: 0.35, clearcoat: 1, emissive: 0x221a08 })); fl.rotation.y = Math.PI; fl.position.set(fx, fy, platBackZ - 0.46); camGroup.add(fl);
+  const fl2 = new THREE.Mesh(new THREE.CircleGeometry(1.2, 32), new THREE.MeshPhysicalMaterial({ color: 0xffe6a8, roughness: 0.3 })); fl2.rotation.y = Math.PI; fl2.position.set(fx, fy, platBackZ - 0.47); camGroup.add(fl2);
+}
+// LiDAR
+{
+  const fx = -20.5, fy = platCY - 5.0;
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.9, 0.5, 48), matRing); ring.rotation.x = Math.PI / 2; ring.position.set(fx, fy, platBackZ - 0.2); camGroup.add(ring);
+  const l = new THREE.Mesh(new THREE.CircleGeometry(2.35, 48), matPupil); l.rotation.y = Math.PI; l.position.set(fx, fy, platBackZ - 0.46); camGroup.add(l);
+}
+// mic hole on plateau
+{ const m = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), matDark); m.rotation.y = Math.PI; m.position.set(-28.5, platCY, platBackZ - 0.02); camGroup.add(m); }
+
+// ---------- side buttons ----------
+const btnGroup = new THREE.Group(); phone.add(btnGroup);
+function sidePill(len, wid, depth, mat, y, side, protrude) {
+  const g = plate(wid, len, wid / 2, depth, Math.min(wid, depth) * 0.3, { curveSegments: 16, bevelSegments: 4 });
+  g.rotateY(Math.PI / 2); // thickness along X
+  const m = new THREE.Mesh(g, mat);
+  m.position.set(side * (W / 2 + protrude - depth / 2), y, 0);
+  btnGroup.add(m); return m;
+}
+// y positions from render: orange 28.9–45.5 mm from top; pill 49.6–73.2 mm from top
+const orangeY = H / 2 - (28.9 + 45.5) / 2;
+const pillY = H / 2 - (49.6 + 73.2) / 2;
+// recess wells
+function well(len, wid, y, side) {
+  const g = plate(wid, len, wid / 2, 0.3, 0.05, { curveSegments: 16 }); g.rotateY(Math.PI / 2);
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x8a8c92, roughness: 0.45, metalness: 0.8 }));
+  m.position.set(side * (W / 2 - 0.12), y, 0); btnGroup.add(m);
+}
+well(17.4, 3.2, orangeY, -1);
+const actionBtn = sidePill(16.6, 2.5, 1.2, matOrange, orangeY, -1, 0.25);
+well(24.4, 4.8, pillY, -1);
+const camCtrl = sidePill(23.6, 4.2, 0.7, matPill, pillY, -1, 0.02);
+// left side volume up/down (inferred), solid-state flush pills
+const volMat = new THREE.MeshPhysicalMaterial({ color: 0xd9dade, metalness: 1, roughness: 0.2, clearcoat: 0.6 });
+well(14, 2.6, H / 2 - 40, 1); const volUp = sidePill(13.2, 1.9, 0.8, volMat, H / 2 - 40, 1, 0.12);
+well(14, 2.6, H / 2 - 57, 1); const volDn = sidePill(13.2, 1.9, 0.8, volMat, H / 2 - 57, 1, 0.12);
+
+// antenna bands: subtle lines on the frame near corners (inferred, typical)
+for (const yy of [H / 2 - 24, -H / 2 + 24]) {
+  for (const sx of [-1, 1]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.35, 3.0), new THREE.MeshStandardMaterial({ color: 0x8d8f95, roughness: 0.5 }));
+    m.position.set(sx * (W / 2 - 0.02), yy, 0); phone.add(m);
+  }
+}
+
+// ---------- internals (exploded view) ----------
+const internals = new THREE.Group(); phone.add(internals); parts.internals = internals;
+const intParts = [];
+function addInt(mesh, name, explodeOffset) { internals.add(mesh); intParts.push({ mesh, name, off: explodeOffset, base: mesh.position.clone() }); return mesh; }
+const matAlu = new THREE.MeshStandardMaterial({ color: 0x9a9ca2, metalness: 0.9, roughness: 0.4 });
+const matBoard = new THREE.MeshStandardMaterial({ color: 0x1d2a24, metalness: 0.3, roughness: 0.6 });
+const matChip = new THREE.MeshStandardMaterial({ color: 0x2b2c31, metalness: 0.6, roughness: 0.35 });
+const matBatt = new THREE.MeshPhysicalMaterial({ color: 0x3a3b40, metalness: 0.4, roughness: 0.45, clearcoat: 0.4 });
+// mid-frame
+addInt(new THREE.Mesh(plate(W - 3, H - 3, R - 1.5, 0.6, 0.1), matAlu), 'Mid-frame', [0, 0, -1]);
+// battery
+{
+  const b = new THREE.Mesh(plate(44, 66, 3, 3.4, 0.6), matBatt); b.position.set(8.5, -22, -0.3);
+  addInt(b, 'Battery', [0, 0, -6]);
+  // battery label stripe
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(30, 10), new THREE.MeshStandardMaterial({ color: 0x55565c, roughness: 0.6 })); s.position.set(8.5, -22, 1.45); addInt(s, 'Battery label', [0, 0, -6]);
+}
+// logic board (L-shaped: top + left strip)
+{
+  const top = new THREE.Mesh(plate(W - 8, 34, 2, 1.2, 0.2), matBoard); top.position.set(0, H / 2 - 30, 0.2); addInt(top, 'Logic board', [0, 0, 6]);
+  const strip = new THREE.Mesh(plate(16, 70, 2, 1.2, 0.2), matBoard); strip.position.set(-23, -20, 0.2); addInt(strip, 'Logic board', [0, 0, 6]);
+  const chip = new THREE.Mesh(plate(13, 15, 1, 0.8, 0.1), new THREE.MeshStandardMaterial({ color: 0xb8bcc4, metalness: 0.9, roughness: 0.3 })); chip.position.set(-4, H / 2 - 30, 1.2); addInt(chip, 'A21 Pro chip', [0, 0, 8]);
+  for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(2 + Math.random() * 3, 2 + Math.random() * 2, 0.6), matChip); c.position.set(8 + (i % 3) * 7, H / 2 - 22 - Math.floor(i / 3) * 12, 1.1); addInt(c, 'Chip', [0, 0, 7]); }
+  for (let i = 0; i < 5; i++) { const c = new THREE.Mesh(new THREE.BoxGeometry(4, 4, 0.6), matChip); c.position.set(-23, 10 - i * 11, 1.1); addInt(c, 'Chip', [0, 0, 7]); }
+}
+// camera modules behind plateau
+for (const [x, y] of [[-LX, LY1], [-LX, LY2], [-LX + 10.6, platCY]]) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(11.5, 11.5, 5.2), new THREE.MeshStandardMaterial({ color: 0x232428, metalness: 0.5, roughness: 0.4 }));
+  m.position.set(x, y, -1.2); addInt(m, 'Camera module', [0, 0, -9]);
+}
+// Taptic Engine
+{ const m = new THREE.Mesh(plate(24, 10, 2, 3.2, 0.5), new THREE.MeshStandardMaterial({ color: 0x55575e, metalness: 0.8, roughness: 0.35 })); m.position.set(12, -H / 2 + 16, -0.2); addInt(m, 'Taptic Engine', [0, 0, -6]); }
+// speakers
+for (const x of [-24, 24]) { const m = new THREE.Mesh(plate(17, 12, 2, 3.0, 0.5), new THREE.MeshStandardMaterial({ color: 0x2e2f34, metalness: 0.3, roughness: 0.6 })); m.position.set(x, -H / 2 + 11, 0); addInt(m, 'Speaker', [0, 0, 5]); }
+{ const m = new THREE.Mesh(plate(20, 6, 1.5, 2.6, 0.4), new THREE.MeshStandardMaterial({ color: 0x2e2f34, metalness: 0.3, roughness: 0.6 })); m.position.set(0, H / 2 - 6, 0.5); addInt(m, 'Earpiece speaker', [0, 0, 5]); }
+// USB-C flex
+{ const m = new THREE.Mesh(plate(9, 8, 1, 2.5, 0.3), matAlu); m.position.set(0, -H / 2 + 6, 0); addInt(m, 'USB-C connector', [0, 0, 4]); }
+internals.visible = false;
+
+// ---------- hotspots ----------
+const HOTSPOTS = [
+  { name: 'Action button', text: 'The bright orange elongated button on the side, shown in the render. Labelled as the Action button; it could also be the side (power) button.', pos: [-W / 2 - 0.4, orangeY, 0], n: [-1, 0, 0] },
+  { name: 'Camera Control', text: 'The long flush pill below the orange button. Probably a solid-state Camera Control or capacitive strip.', pos: [-W / 2 - 0.2, pillY, 0], n: [-1, 0, 0] },
+  { name: 'Volume buttons', text: 'Volume up and down on the opposite side. Not shown in the render; placed as on current iPhones, as flush solid-state buttons.', pos: [W / 2 + 0.2, H / 2 - 48, 0], n: [1, 0, 0] },
+  { name: 'USB-C port', text: 'Central USB-C port on the bottom edge, as in the render.', pos: [0, -H / 2 - 0.2, 0], n: [0, -1, 0] },
+  { name: 'Speaker grilles', text: 'Two grids of staggered holes either side of the USB-C port.', pos: [25, -H / 2 - 0.2, 0], n: [0, -1, 0] },
+  { name: 'Microphone', text: 'Tiny hole beside the USB-C port, likely a microphone.', pos: [-5.6, -H / 2 - 0.2, 0], n: [0, -1, 0] },
+  { name: 'Top microphone', text: 'Small mic hole on the top edge.', pos: [-17.5, H / 2 + 0.2, 0.2], n: [0, 1, 0] },
+  { name: 'Top recessed pill', text: 'Long recessed pill on the top edge. Could be an antenna window, mmWave window or speaker slot.', pos: [1.5, H / 2 - 0.3, 0], n: [0, 1, 0] },
+  { name: 'Camera plateau', text: 'Raised plateau across the top of the back. The render shows its raised edge; the three-lens triangle, flash and LiDAR follow the iPhone 17 Pro.', pos: [-4, platCY, platBackZ - 1.4], n: [0, 0, -1] },
+  { name: 'Bottom edge slots', text: 'Three small slots seen at the bottom of the side view in the render.', pos: [W / 2, -H / 2 + 0.9, 0], n: [1, -0.3, 0] },
+  { name: 'Quad-curved display', text: 'Edge-to-edge display under glass that curves on all four sides, with very thin bezels and a narrow Dynamic Island (rumoured).', pos: [0, 30, frontZ + 0.1], n: [0, 0, 1] },
+];
+const hotEls = HOTSPOTS.map((h, i) => {
+  const el = document.createElement('div'); el.className = 'hot';
+  el.innerHTML = '<span class="dot"></span><span class="tag">' + h.name + '</span>';
+  el.onclick = () => showInfo(h.name, h.text);
+  document.body.appendChild(el); return el;
+});
+let labelsOn = true;
+const info = document.getElementById('info');
+function showInfo(t, s) { info.querySelector('b').textContent = t; info.querySelector('span').textContent = s; info.style.display = 'block'; }
+info.querySelector('button').onclick = () => info.style.display = 'none';
+
+// ---------- explosion ----------
+let explode = 0, explodeTarget = 0;
+function applyExplode() {
+  const e = explode;
+  internals.visible = e > 0.02;
+  const portrait = innerWidth / innerHeight < 0.8;
+  frontGroup.position.set(portrait ? 0 : -e * 78, portrait ? e * 156 : 0, e * 8);
+  backGroup.position.set(portrait ? 0 : e * 78, portrait ? -e * 156 : 0, -e * 8);
+  camGroup.position.set(portrait ? 0 : e * 78, portrait ? -e * 156 : 0, -e * 16);
+  btnGroup.position.x = 0;
+  // portrait exploded view stacks the back panel below the body; drop the floor so it isn't hidden
+  floor.position.y = floorY - (portrait ? e * 170 : 0);
+  floorGlow.position.y = floor.position.y - 0.05;
+  bodyMesh.material = matFrame;
+  matFrame.transparent = e > 0.01;
+  matFrame.opacity = 1 - e * 0.72;
+  matFrame.depthWrite = e < 0.5;
+  for (const p of intParts) { p.mesh.position.set(p.base.x + p.off[0] * e, p.base.y + p.off[1] * e, p.base.z + p.off[2] * e); }
+}
+
+// ---------- views ----------
+const VIEWS = {
+  hero: { pos: [110, 40, 250], target: [0, 0, 0] },
+  front: { pos: [0, 0, 340], target: [0, 0, 0] },
+  back: { pos: [0, 0, -340], target: [0, 0, 0] },
+  side: { pos: [-360, 0, 0], target: [0, 0, 0] },
+  sideR: { pos: [360, 0, 0], target: [0, 0, 0] },
+  top: { pos: [0, 215, 0.01], target: [0, 0, 0], up: [0, 0, -1] },
+  bottom: { pos: [0, -215, 0.01], target: [0, 0, 0], up: [0, 0, 1] },
+  render: { pos: [-250, 0, 210], target: [0, 0, 0] },
+  exploded: { pos: [30, 60, 560], target: [0, 0, 0] },
+};
+let tween = null;
+let currentView = 'hero';
+// On portrait screens, fit each preset into the free band between the title and the control panel,
+// and shift the image up so the phone is centred in that band.
+const FIT = {
+  hero:     { w: 84, h: 156 },
+  front:    { w: 78, h: 156 },
+  back:     { w: 78, h: 156 },
+  side:     { w: 26, h: 156 },
+  sideR:    { w: 26, h: 156 },
+  render:   { w: 84, h: 156 },
+  top:      { w: 78, h: 26 },
+  bottom:   { w: 78, h: 26 },
+  exploded: { w: 80, h: 466 },
+};
+function portraitBand() {
+  const title = document.getElementById('title');
+  const panel = document.getElementById('panel') || document.querySelector('#views') && document.querySelector('#views').closest('div[id]');
+  const top = title ? title.getBoundingClientRect().bottom + 14 : 110;
+  let bottom = innerHeight - 230;
+  if (panel) { const r = panel.getBoundingClientRect(); if (r.height > 0 && r.top < innerHeight) bottom = r.top - 12; }
+  return { top, bottom: Math.max(bottom, top + 200) };
+}
+function frameView(name) {
+  const portrait = innerWidth / innerHeight < 0.8;
+  if (!portrait) { camera.clearViewOffset(); return 1; }
+  const band = portraitBand();
+  const f = FIT[name] || FIT.hero;
+  const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const aspect = innerWidth / innerHeight;
+  const bandFrac = (band.bottom - band.top) / innerHeight;
+  const dH = (f.h / 2) / (tanV * bandFrac * 0.94);
+  const dW = (f.w / 2) / (tanV * aspect * 0.92);
+  const d = Math.max(dH, dW);
+  const centre = (band.top + band.bottom) / 2;
+  const shift = innerHeight / 2 - centre; // px to move image up
+  camera.setViewOffset(innerWidth, innerHeight, 0, shift, innerWidth, innerHeight);
+  return d;
+}
+function fitDistance(base) {
+  // ensure the phone fits on narrow screens
+  const aspect = innerWidth / innerHeight;
+  const need = aspect < 0.75 ? 1 + (0.75 - aspect) * 1.1 : 1;
+  return need;
+}
+function setView(name, instant = false) {
+  const v = VIEWS[name]; if (!v) return;
+  currentView = name; frameView(name);
+  controls.autoRotate = false; document.getElementById('tRotate').classList.remove('on');
+  let k = fitDistance();
+  if (name === 'exploded' && innerWidth / innerHeight < 1) k *= 1.75;
+  const to = new THREE.Vector3(...v.pos).multiplyScalar(k);
+  if (innerWidth / innerHeight >= 0.8 && innerWidth / innerHeight < 1.25 && ['hero', 'front', 'back', 'render'].includes(name)) {
+    // squarer windows: pull back so the full phone fits vertically
+    const need = 168 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * innerWidth / innerHeight);
+    const dir = new THREE.Vector3(...v.pos).sub(new THREE.Vector3(...v.target));
+    if (dir.length() < need) to.copy(new THREE.Vector3(...v.target)).add(dir.setLength(need));
+  }
+  if (innerWidth / innerHeight < 0.8) {
+    const d = frameView(name);
+    const tt0 = new THREE.Vector3(...v.target);
+    const dir = new THREE.Vector3(...v.pos).sub(tt0);
+    to.copy(tt0).add(dir.setLength(Math.max(d, dir.length() * 0.9)));
+  }
+  const tt = new THREE.Vector3(...v.target);
+  const up = new THREE.Vector3(...(v.up || [0, 1, 0]));
+  camera.up.copy(up);
+  if (instant) { camera.position.copy(to); controls.target.copy(tt); camera.lookAt(tt); controls.update(); return; }
+  tween = { p0: camera.position.clone(), p1: to, t0: controls.target.clone(), t1: tt, s: performance.now(), d: 900 };
+  document.querySelectorAll('#views .b').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+}
+document.querySelectorAll('#views .b').forEach(b => b.onclick = () => setView(b.dataset.view));
+
+// ---------- finishes ----------
+const swWrap = document.getElementById('swatches');
+FINISHES.forEach((f, i) => {
+  const b = document.createElement('button'); b.className = 'sw' + (i === 0 ? ' on' : ''); b.innerHTML = '<i style="background:' + f.sw + '"></i>' + f.name;
+  b.onclick = () => { applyFinish(f); swWrap.querySelectorAll('.sw').forEach(x => x.classList.remove('on')); b.classList.add('on'); };
+  swWrap.appendChild(b);
+});
+function applyFinish(f) {
+  matFrame.color.setHex(f.frame); matFrame.roughness = f.rough;
+  matBack.color.setHex(f.back); matPlateau.color.setHex(f.back);
+  matPill.color.setHex(f.frame); volMat.color.setHex(f.frame); matRing.color.setHex(f.frame);
+  const dark = f.id === 'black' || f.id === 'blue';
+  parts.logo.material.color.setHex(dark ? 0x9a9ca4 : 0xffffff);
+}
+
+// ---------- toggles ----------
+const $ = id => document.getElementById(id);
+$('tRotate').onclick = e => { controls.autoRotate = !controls.autoRotate; e.currentTarget.classList.toggle('on', controls.autoRotate); };
+$('tExplode').onclick = e => {
+  explodeTarget = explodeTarget > 0 ? 0 : 1;
+  e.currentTarget.classList.toggle('on', explodeTarget > 0);
+  $('explodeRow').style.display = explodeTarget > 0 ? 'flex' : 'none';
+  $('explodeSlider').value = 100;
+  if (explodeTarget > 0) setView('exploded'); else setView('hero');
+};
+$('explodeSlider').oninput = e => { explodeTarget = e.target.value / 100; explode = explodeTarget; applyExplode(); };
+$('tLabels').onclick = e => { labelsOn = !labelsOn; e.currentTarget.classList.toggle('on', labelsOn); if (!labelsOn) info.style.display = 'none'; };
+$('tScreen').onclick = e => { screenOn = !screenOn; const t = screenOn ? screenOnTex : screenOffTex; matScreen.map = t; matScreen.color.setScalar(screenOn ? 1.0 : 0.06); matScreen.needsUpdate = true; e.currentTarget.classList.toggle('on', screenOn); e.currentTarget.textContent = screenOn ? 'Screen on' : 'Screen off'; };
+let darkStudio = false;
+$('tLight').onclick = e => {
+  darkStudio = !darkStudio;
+  scene.environment = darkStudio ? envDark : envLight;
+  scene.background.copy(darkStudio ? bgDark : bgLight);
+  floor.material.opacity = darkStudio ? 0.55 : 0.28;
+  e.currentTarget.textContent = darkStudio ? 'Studio: dark' : 'Studio: light';
+  document.getElementById('title').style.color = darkStudio ? '#f2f2f5' : '#1a1a1f';
+  document.querySelector('#title p').style.color = darkStudio ? '#a6a6b2' : '#55555f';
+};
+let bloomOn = false, composer = null;
+function setupComposer() {
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.5, 0.92);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
+}
+$('tBloom').onclick = e => { bloomOn = !bloomOn; if (bloomOn && !composer) setupComposer(); e.currentTarget.classList.toggle('on', bloomOn); };
+
+// ---------- compare ----------
+const cmp = $('compare');
+$('tCompare').onclick = () => { cmp.classList.add('on'); renderCompare(); };
+$('cmpClose').onclick = () => cmp.classList.remove('on');
+function capture(viewName, w, h, bg) {
+  const rt = new THREE.WebGLRenderTarget(w, h, { samples: 4 });
+  const cam = new THREE.PerspectiveCamera(12, w / h, 1, 4000);
+  const v = VIEWS[viewName];
+  const dir = new THREE.Vector3(...v.pos).normalize();
+  cam.position.copy(dir.multiplyScalar(viewName === 'side' ? 880 : 440));
+  cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0);
+  const oldBg = scene.background.clone(); const oldFloor = floor.visible;
+  scene.background = new THREE.Color(bg); floor.visible = false;
+  const hotVis = labelsOn; labelsOn = false;
+  renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null);
+  scene.background = oldBg; floor.visible = oldFloor; labelsOn = hotVis;
+  const px = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(rt, 0, 0, w, h, px);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+  const img = g.createImageData(w, h);
+  for (let y = 0; y < h; y++) img.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
+  g.putImageData(img, 0, 0); rt.dispose();
+  return cv;
+}
+function renderCompare() {
+  const grid = $('cmpgrid'); grid.innerHTML = '';
+  const ref = document.createElement('div'); ref.className = 'cmp'; ref.innerHTML = '<span>Original render</span><img src="reference.png" alt="Original render">';
+  grid.appendChild(ref);
+  const savedExplode = explode; explode = 0; applyExplode();
+  for (const [v, label] of [['side', 'Model: side'], ['bottom', 'Model: bottom']]) {
+    const cv = capture(v, 420, 1000, 0xf4f4f4);
+    let out = cv;
+    if (v === 'bottom') { // rotate so the bottom edge stands vertical, matching the render
+      out = document.createElement('canvas'); out.width = cv.height; out.height = cv.width; const g2 = out.getContext('2d');
+      g2.translate(out.width / 2, out.height / 2); g2.rotate(-Math.PI / 2); g2.drawImage(cv, -cv.width / 2, -cv.height / 2);
+    }
+    const d = document.createElement('div'); d.className = 'cmp'; d.innerHTML = '<span>' + label + '</span>'; d.appendChild(out); grid.appendChild(d);
+  }
+  explode = savedExplode; applyExplode();
+}
+
+// notes
+$('btnNotes').onclick = () => $('notes').classList.add('on');
+$('notesClose').onclick = () => $('notes').classList.remove('on');
+$('notes').onclick = e => { if (e.target.id === 'notes') $('notes').classList.remove('on'); };
+
+// ---------- resize ----------
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  if (composer) composer.setSize(innerWidth, innerHeight);
+  setView(currentView, true);
+});
+
+// ---------- loop ----------
+const tmpV = new THREE.Vector3(), tmpN = new THREE.Vector3();
+function updateHotspots() {
+  const show = labelsOn && explode < 0.3 && !cmp.classList.contains('on');
+  HOTSPOTS.forEach((h, i) => {
+    const el = hotEls[i];
+    if (!show) { el.style.display = 'none'; return; }
+    tmpV.set(...h.pos); phone.localToWorld(tmpV);
+    tmpN.set(...h.n).normalize();
+    const toCam = camera.position.clone().sub(tmpV).normalize();
+    const facing = tmpN.dot(toCam);
+    tmpV.project(camera);
+    if (facing < 0.18 || tmpV.z > 1) { el.style.display = 'none'; return; }
+    const x = (tmpV.x + 1) / 2 * innerWidth, y = (1 - tmpV.y) / 2 * innerHeight;
+    if (y > innerHeight - 170 || y < 60) { el.style.display = 'none'; return; }
+    el.style.display = 'flex'; el.style.left = x + 'px'; el.style.top = y + 'px';
+    el.classList.toggle('left', x > innerWidth * 0.62);
+    el.style.opacity = Math.min(1, (facing - 0.18) * 3);
+  });
+}
+let last = performance.now();
+function animate() {
+  requestAnimationFrame(animate);
+  const now = performance.now();
+  if (tween) {
+    const k = Math.min(1, (now - tween.s) / tween.d); const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    camera.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.t0, tween.t1, e);
+    if (k >= 1) tween = null;
+  }
+  if (Math.abs(explode - explodeTarget) > 0.001) { explode += (explodeTarget - explode) * 0.12; if (Math.abs(explode - explodeTarget) < 0.003) explode = explodeTarget; applyExplode(); }
+  controls.update();
+  if (bloomOn && composer) composer.render(); else renderer.render(scene, camera);
+  updateHotspots();
+}
+controls.addEventListener('start', () => { tween = null; document.querySelectorAll('#views .b').forEach(b => b.classList.remove('on')); });
+
+// initial
+setView('hero', true);
+$('title').style.color = '#1a1a1f'; document.querySelector('#title p').style.color = '#55555f';
+animate();
+setTimeout(() => $('load').classList.add('hide'), 300);
+
+// debug/testing hooks
+window.__iphone = { setView, camera, controls, scene, renderer, setExplode: v => { explodeTarget = v; explode = v; applyExplode(); }, setLabels: v => labelsOn = v, capture };
+window.__ready = true;
+</script>
+</body>
+</html>
