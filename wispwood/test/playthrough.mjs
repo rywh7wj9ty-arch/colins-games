@@ -43,12 +43,13 @@ async function run(browserType, name, shots) {
 
   await page.evaluate(() => window.WW.start());
   await page.waitForTimeout(400);
+  if (shots) await page.screenshot({ path: path.join(OUT, 'wispwood-root-ledge.png') });
   if (shots) await page.screenshot({ path: path.join(OUT, 'wispwood-awakening.png') });
 
   await page.addScriptTag({ content: BOT });
   const botPromise = page.evaluate(async () => window.__wispBot());
   const seen = {};
-  const names = { grove: 'wispwood-grove.png', cavern: 'wispwood-caverns.png', shrine: 'wispwood-shrine.png', aim: 'wispwood-flare-aim.png', glide: 'wispwood-glide.png', escape: 'wispwood-escape.png', heart: 'wispwood-heart.png' };
+  const names = { grove: 'wispwood-glowgrove.png', cavern: 'wispwood-caverns.png', shrine: 'wispwood-flare-shrine.png', aim: 'wispwood-flare-aim.png', glide: 'wispwood-feather-chasm.png', escape: 'wispwood-rising.png', heart: 'wispwood-heart.png' };
   const started = Date.now();
   while (Date.now() - started < 180000) {
     const live = await page.evaluate(() => ({ shots: window.__wispShots || {}, st: window.__wispLive || null, mode: window.WW.state().mode }));

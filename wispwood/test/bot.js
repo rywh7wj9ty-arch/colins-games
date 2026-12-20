@@ -109,7 +109,7 @@ window.__wispBot = function () {
       if (st.aim) shots.aim = true;
       if (st.glide) shots.glide = true;
       if (st.escape && st.escape.on && st.x > 308) shots.escape = true;
-      if (st.section >= 7) shots.heart = true;
+      if (st.won) shots.heart = true;
       window.__wispShots = shots;
       window.__wispLive = st;
 

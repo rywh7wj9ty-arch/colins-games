@@ -31,6 +31,7 @@
     AU.start();
     s = SIM.create(L, { stats: { time: 0, jumps: 0, dashes: 0, launches: 0, light: 0, deaths: 0 } });
     R.snap(s);
+    if (R.beginIntro) R.beginIntro();
     mode = 'play'; paused = false;
     document.body.classList.add('playing');
     show(null);
