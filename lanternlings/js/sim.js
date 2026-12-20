@@ -43,6 +43,7 @@
       motes: L.motes.map(function (m, i) { return { x: m.x, y: m.y, got: false, i: i, bob: i * 0.7 }; }),
       charms: L.charms.map(function (c) { return { x: c.x, y: c.y, got: false, id: c.id, name: c.name }; }),
       flowers: L.flowers.map(function (f) { return { x: f.x, y: f.y, r: f.r, id: f.id, lit: false, glow: 0 }; }),
+      rings: (L.rings || []).map(function (r, i) { return { x: r.x, y: r.y, r: r.r, got: false, i: i }; }),
       lanterns: L.lanterns.map(function (n) { return { x: n.x, y: n.y, id: n.id, name: n.name, lit: n.id === 0 }; }),
       lever: false, gateOpen: false,
       checkpoint: 0,
@@ -57,7 +58,7 @@
       events: [],
       jumpBuf: 0, grabBuf: 0,
       deadT: 0,
-      moth: 0,
+      moth: 0, ride: 0, zoom: 1, trail: [],
       flingDist: 0, flingOn: false, flingX: 0, flingY: 0,
       particles: []
     };
@@ -122,7 +123,7 @@
       var w = L.waters[i];
       if (sp.x > w.x && sp.x < w.x + w.w && sp.y > w.y && sp.y < w.y + w.h) return true;
     }
-    return sp.y > L.killY || (sp.y > 1088 && L.waters.some(function (w) { return sp.x > w.x && sp.x < w.x + w.w; }));
+    return sp.y > L.killY;
   }
 
   function nearestSurface(sp, plats) {
@@ -284,7 +285,7 @@
       p = s.flowers[i];
       if (p.lit) { p.glow = Math.min(1, p.glow + 0.02); continue; }
       var d = segDist(a.x, a.y, b.x, b.y, p.x, p.y);
-      if (d < p.r + 10 || hypot(a.x - p.x, a.y - p.y) < p.r + 8 || hypot(b.x - p.x, b.y - p.y) < p.r + 8) {
+      if (d < p.r + 22 || hypot(a.x - p.x, a.y - p.y) < p.r + 16 || hypot(b.x - p.x, b.y - p.y) < p.r + 16) {
         p.lit = true; p.glow = 0.2; emit(s, 'flower');
       }
     }
@@ -293,6 +294,14 @@
       if (hypot(a.x - p.x, a.y + 10 - p.y) < 46 || hypot(b.x - p.x, b.y + 10 - p.y) < 46) {
         if (!p.lit) { p.lit = true; emit(s, 'lantern'); }
         if (p.id >= s.checkpoint) s.checkpoint = p.id;
+      }
+    }
+    for (i = 0; i < s.rings.length; i++) {
+      p = s.rings[i];
+      if (p.got) continue;
+      if (hypot(a.x - p.x, a.y - p.y) < p.r || hypot(b.x - p.x, b.y - p.y) < p.r) {
+        p.got = true; emit(s, 'ring');
+        s.sprites[0].cheer = 0.8; s.sprites[1].cheer = 0.8;
       }
     }
     // lever
@@ -321,11 +330,11 @@
 
   function sectionOf(s) {
     var x = s.sprites[s.active].x, y = s.sprites[s.active].y;
-    if (x >= 5750) return 'finale';
-    if (x >= 5140 && y < 1040) return 'tree';
-    if (x >= 3690) return 'falls';
-    if (x >= 2420) return 'pulley';
-    if (x >= 1560) return 'creek';
+    var secs = L.sections;
+    if (x >= L.tree.x0 && x <= L.tree.x1 + 40 && y < L.tree.base - 20) return 'tree';
+    for (var i = secs.length - 1; i >= 0; i--) {
+      if (x >= secs[i].x0) return secs[i].id;
+    }
     return 'meadow';
   }
 
@@ -441,9 +450,10 @@
         s.stats.swings++;
         s.flingOn = true; s.flingX = A.x; s.flingY = A.y; s.flingDist = 0;
         var peak = Math.abs(A.vy) < 140 && spd > 220;
-        if (peak) { s.slowmo = 0.22; s.perfect = 0.4; emit(s, 'perfect'); }
+        if (peak) { s.slowmo = 0.28; s.perfect = 0.55; emit(s, 'perfect'); }
         else emit(s, 'release');
-        A.stretch = 1.28; A.squash = 0.8;
+        A.stretch = 1.32; A.squash = 0.76;
+        s.trail = [];
       } else if (A.coyote > 0 || A.grounded) {
         A.vy = -JUMP;
         A.grounded = false;
@@ -537,6 +547,7 @@
       s.flingDist = hypot(A.x - s.flingX, A.y - s.flingY);
       if (A.grounded) {
         if (s.flingDist > s.stats.longest) s.stats.longest = s.flingDist;
+        if (s.flingDist > 220) { s.sprites[0].cheer = 1.1; s.sprites[1].cheer = 1.1; emit(s, 'cheer'); }
         s.flingOn = false;
       }
     }
@@ -564,18 +575,29 @@
     if (s.perfect > 0) s.perfect -= STEP;
     if (s.shake > 0) s.shake -= STEP;
 
+    if (s.flingOn || A.swing) {
+      s.trail.push({ x: A.x, y: A.y, id: A.id });
+      if (s.trail.length > 14) s.trail.shift();
+    } else if (s.trail.length) s.trail.shift();
+
     // finale
     var lit = s.flowers.every(function (f) { return f.lit; });
-    if (lit && A.x > 7520) {
-      s.moth = Math.min(1, s.moth + STEP * 0.28);
+    if (lit && A.x > L.moth.x - 280) {
+      s.moth = Math.min(1, s.moth + STEP * 0.22);
       s.finaleT += STEP;
-      if (s.moth > 0.15 && !s._mothSfx) { s._mothSfx = 1; emit(s, 'moth'); }
-      if (s.finaleT > 6.4) s.finished = true;
+      if (s.moth > 0.12 && !s._mothSfx) { s._mothSfx = 1; emit(s, 'moth'); }
+      if (s.moth >= 1) s.ride = Math.min(1, s.ride + STEP * 0.18);
+      if (s.finaleT > 11) s.finished = true;
     }
 
-    // camera
+    // camera, with a pull-out over the falls and the moth
+    var wantZoom = 1;
+    if (s.section === 'falls') wantZoom = 0.78;
+    if (s.moth > 0) wantZoom = 0.62;
+    s.zoom = lerp(s.zoom || 1, wantZoom, 0.04);
     var tx = A.x + A.vx * 0.18;
     var ty = A.y - 40;
+    if (s.moth > 0.2) { tx = L.moth.x - 40; ty = L.moth.y + 40; }
     s.camX = lerp(s.camX, tx, 0.08);
     s.camY = lerp(s.camY, ty, 0.08);
   }
@@ -596,7 +618,7 @@
 
   function stars(s) {
     var n = 1;
-    if (s.stats.motes >= 18 || s.playT < 540) n = 2;
+    if (s.stats.motes >= 18 || s.playT < 720) n = 2;
     if (s.stats.motes >= 26 && s.stats.charms >= 2) n = 3;
     if (s.stats.motes >= 30 && s.stats.charms >= 3) n = 3;
     return n;

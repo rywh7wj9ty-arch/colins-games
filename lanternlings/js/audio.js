@@ -147,7 +147,9 @@
     else if (n === 'lantern') { tone('triangle', 220, 330, 0.5, 0.08); tone('sine', 440, 660, 0.4, 0.06); }
     else if (n === 'lever') { tone('square', 180, 140, 0.12, 0.06); noise(0.1, 600, 0.1); }
     else if (n === 'die' || n === 'splash') { tone('sine', 420, 90, 0.35, 0.14); noise(0.2, 500, 0.12); }
-    else if (n === 'moth') { [392, 494, 587, 784, 988].forEach(function (f, i) { tone('sine', f, f, 0.8, 0.1, i * 0.12); }); }
+    else if (n === 'moth') { [392, 494, 587, 784, 988, 1174].forEach(function (f, i) { tone('sine', f, f, 1.1, 0.12, i * 0.14); }); }
+    else if (n === 'ring') { tone('sine', 988, 1480, 0.2, 0.12); }
+    else if (n === 'cheer') { tone('triangle', 660, 880, 0.16, 0.08); }
   };
 
   root.LL_AUDIO = A;

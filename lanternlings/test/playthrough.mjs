@@ -114,6 +114,7 @@ async function run(browserType, name) {
     deviceScaleFactor: 2,
     hasTouch: true,
     isMobile: name === 'webkit',
+    serviceWorkers: 'block',
   });
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(String(e.message || e)));
@@ -143,7 +144,7 @@ async function run(browserType, name) {
   // Drive the sim, pausing to photograph each section.
   await page.evaluate(() => { window.__lanternSeen = {}; });
   let result = null;
-  for (let guard = 0; guard < 50; guard++) {
+  for (let guard = 0; guard < 220; guard++) {
     result = await runBotChunk(page);
     if (result.shot) {
       await page.evaluate((cam) => {
@@ -161,7 +162,7 @@ async function run(browserType, name) {
     // let finale timer finish if needed
     await page.evaluate(() => {
       const L = window.__lantern;
-      for (let i = 0; i < 800 && !L.snapshot().finished; i++) L.tick(8);
+      for (let i = 0; i < 2000 && !L.snapshot().finished; i++) L.tick(8);
     });
     await page.waitForTimeout(100);
     await shot(page, 'lanternlings_results.png');
@@ -228,7 +229,7 @@ async function runBotChunk(page) {
     for (let i = 0; i < 900; i++) {
       const s = L.snapshot();
       if (s.finished) return { done: true, snap: s };
-      if (s.deaths > 8) return { fail: true, reason: 'deaths', snap: s };
+      if (s.deaths > 24) return { fail: true, reason: 'deaths', snap: s };
       if (!seenIn[s.section]) {
         seenIn[s.section] = 1;
         return { shot: shots[s.section], cam: { x: s.x, y: s.y - 20 } };
@@ -237,26 +238,50 @@ async function runBotChunk(page) {
         seenIn.swing = 1;
         return { shot: 'lanternlings_swing.png', cam: { x: s.x, y: s.y } };
       }
+      if (s.section === 'falls' && !seenIn.fallsShot) {
+        seenIn.fallsShot = 1;
+        return { shot: 'lanternlings_waterfall.png', cam: { x: s.x, y: s.y - 10 } };
+      }
+      if (s.section === 'tree' && s.y < 900 && !seenIn.treeClimb) {
+        seenIn.treeClimb = 1;
+        return { shot: 'lanternlings_tree_climb.png', cam: { x: s.x, y: s.y } };
+      }
+      if (s.section === 'finale' && s.flowers >= 4 && !seenIn.constellation) {
+        seenIn.constellation = 1;
+        return { shot: 'lanternlings_constellation.png', cam: { x: s.x, y: s.y - 30 } };
+      }
       if (s.moth > 0.72 && !s.finished && !seenIn.moth) {
         seenIn.moth = 1;
-        return { shot: 'lanternlings_moth.png', cam: { x: 7680, y: 310 } };
+        return { shot: 'lanternlings_moth.png', cam: { x: 45600, y: 220 } };
       }
       if (Math.hypot(s.x - last.x, s.y - last.y) < 1.2) stuck++;
       else stuck = 0;
       last = s;
       let x = 1, jump = false, grab = false, swap = false;
-      if (s.grounded && !solid(s.x + 34, s.y + 24) && s.y < 1060) jump = true;
-      if (s.y > 1000 && s.x > 2660 && s.x < 2820) jump = true;
-      if (s.grounded && s.x > 2860 && s.x < 2960 && s.y > 900) jump = true;
-      if (!s.lever && s.x > 3180 && s.x < 3520) { x = s.x < 3340 ? 1 : -1; grab = true; }
-      if (!s.gateOpen && s.x > 3490) x = -1;
-      if (s.gateOpen && s.x > 3480 && s.x < 3580 && s.grounded) jump = true;
-      if (s.section === 'falls' && s.grounded && !solid(s.x + 42, s.y + 26)) jump = true;
-      if (s.section === 'tree' && s.y > 448) {
+      if (s.grounded && !solid(s.x + 36, s.y + 24) && s.y < 1460 && !(s.x > 34720 && s.x < 34920)) jump = true;
+      if (s.y > 1180 && s.x > 17640 && s.x < 17940) jump = true;
+      if (!s.lever && s.x > 20400 && s.x < 21600) { x = s.x < 20840 ? 1 : -1; grab = true; }
+      if (!s.gateOpen && s.x > 21420) x = -1;
+      if (s.gateOpen && s.x > 21380 && s.x < 21640 && s.grounded) jump = true;
+      if (s.section === 'falls' && s.grounded && !solid(s.x + 44, s.y + 26) && s.x < 34720) jump = true;
+      if (s.swing && s.x > 0 && s.vy > -30) jump = true;
+      if (s.section === 'tree' && s.oy + 80 < s.y) {
+        L.setInput({ swap: true, swapPressed: true, jump: s.wrap >= 0, jumpPressed: s.wrap >= 0 });
+        L.tick(3);
+        continue;
+      }
+      if (s.section === 'tree' && s.wrap >= 0) {
+        L.setInput({ x: 0, jump: true, jumpPressed: true });
+        L.tick(2);
+      }
+      if (s.section === 'tree' && s.y > 1460) {
+        x = 1; jump = false;
+      } else if (s.section === 'tree' && s.y > 400) {
         const ledge = nextLedge(s.x, s.y);
         if (ledge && s.grounded) {
           const cx = ledge.x + ledge.w * 0.5;
           x = cx > s.x + 8 ? 1 : cx < s.x - 8 ? -1 : 0;
+          if (s.x < 34840 && x < 0) x = 1;
           L.setInput({ x, jump: true, jumpPressed: true });
           L.tick(1);
           for (let k = 0; k < 55; k++) {
@@ -273,15 +298,16 @@ async function runBotChunk(page) {
           continue;
         }
         if (s.grounded) { jump = true; x = 1; }
+        else { jump = false; x = s.x < 35240 ? 1 : -1; }
       }
-      if (s.y < 460 && s.x < 5740) x = 1;
+      if (s.y < 420 && s.x < 36200) x = 1;
       if (s.section === 'finale') {
-        if (s.flowers < 7) x = s.x < 7560 ? 1 : -1;
-        else x = s.x < 7680 ? 1 : 0;
+        if (s.flowers < 7) x = s.x < 44800 ? 1 : -1;
+        else x = s.x < 45400 ? 1 : 0;
       }
       if (stuck > 28) jump = true;
       if (stuck > 70) swap = true;
-      if (stuck > 150) return { fail: true, reason: 'stuck', snap: s };
+      if (stuck > 180) return { fail: true, reason: 'stuck', snap: s };
       L.setInput({ x, jump, jumpPressed: jump, grab, grabPressed: grab, swap, swapPressed: swap });
       L.tick(2);
       if (jump) { L.setInput({ x, jump: true }); L.tick(16); }

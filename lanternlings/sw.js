@@ -1,5 +1,5 @@
 /* Lanternlings v1.0. Own cache name and folder scope. */
-var CACHE = 'lanternlings-v10-20261220';
+var CACHE = 'lanternlings-v10-20261220b';
 var PREFIX = 'lanternlings-v10-';
 var FILES = [
   './',

@@ -1,192 +1,28 @@
-// Glowmoth Hollow — one demo level. y grows downward.
+// Glowmoth Hollow — one long demo level. y grows downward.
 (function (root) {
   'use strict';
-
-  var GY = 980; // meadow / canopy ground top
-
-  function plat(x, y, w, h, extra) {
-    var p = { x: x, y: y, w: w, h: h || 48, kind: 'moss' };
-    if (extra) for (var k in extra) p[k] = extra[k];
-    return p;
-  }
-
-  var platforms = [
-    // 1. Meadow
-    plat(0, GY, 620, 220, { kind: 'meadow' }),
-    plat(700, GY, 860, 220, { kind: 'meadow' }),
-    plat(430, 900, 150, 22, { oneWay: true, kind: 'leaf' }),
-    plat(980, 888, 170, 22, { oneWay: true, kind: 'leaf' }),
-    plat(1188, 812, 150, 22, { oneWay: true, kind: 'leaf' }), // charm 1 perch
-
-    // 2. Creek
-    plat(1560, GY, 150, 220, { kind: 'bank' }),
-    plat(1624, 892, 86, 22, { oneWay: true, kind: 'leaf' }), // swing stump
-    plat(1904, GY, 514, 220, { kind: 'bank' }),
-    plat(1796, 908, 70, 18, { kind: 'stone' }), // mid-creek stone, safety
-
-    // 3. Pulley garden + lever
-    plat(2418, GY, 270, 220, { kind: 'moss' }),
-    plat(2688, 1088, 92, 36, { kind: 'pit' }), // pit floor, jumpable so it never traps
-    plat(2704, 1028, 64, 18, { oneWay: true, kind: 'stone' }),
-    plat(2780, GY, 158, 220, { kind: 'moss' }),
-    plat(2920, 860, 250, 26, { oneWay: true, kind: 'leaf' }), // high ledge the pulley reaches
-    plat(3170, GY, 520, 220, { kind: 'moss' }),
-    plat(3520, 900, 28, 80, { kind: 'gate', gate: true }),
-
-    // 4. Waterfall terraces
-    plat(3690, GY, 220, 220, { kind: 'wet' }),
-    plat(3940, 940, 170, 28, { kind: 'wet' }),
-    plat(4140, 900, 170, 28, { kind: 'wet' }),
-    plat(4340, 940, 170, 28, { kind: 'wet' }),
-    plat(4540, 970, 120, 28, { kind: 'wet' }),
-    plat(4640, 980, 280, 180, { kind: 'wet' }),
-    plat(4920, 1040, 220, 160, { kind: 'moss' }),
-
-    // 5. Hollow tree climb
-    plat(5140, 1100, 460, 80, { kind: 'bark' }),
-    plat(5110, 430, 28, 560, { kind: 'bark' }),
-    plat(5588, 470, 28, 560, { kind: 'bark' }),
-    plat(5148, 1012, 230, 22, { oneWay: true, kind: 'bark' }),
-    plat(5348, 932, 230, 22, { oneWay: true, kind: 'bark' }),
-    plat(5148, 852, 230, 22, { oneWay: true, kind: 'bark' }),
-    plat(5348, 772, 230, 22, { oneWay: true, kind: 'bark' }),
-    plat(5148, 692, 230, 22, { oneWay: true, kind: 'bark' }),
-    plat(5348, 612, 230, 22, { oneWay: true, kind: 'bark' }),
-    plat(5148, 532, 230, 22, { oneWay: true, kind: 'bark' }),
-    plat(5348, 456, 230, 22, { oneWay: true, kind: 'bark' }),
-    plat(5068, 800, 96, 20, { oneWay: true, kind: 'bark' }), // charm 3 nook
-    plat(5488, 430, 280, 28, { kind: 'bark' }), // crown landing
-
-    // 6. Finale canopy
-    plat(5748, 430, 2500, 70, { kind: 'canopy' }),
-    plat(8180, 200, 40, 240, { kind: 'canopy' }),
-    plat(6120, 360, 160, 20, { oneWay: true, kind: 'leaf' }),
-    plat(6680, 350, 160, 20, { oneWay: true, kind: 'leaf' }),
-    plat(7240, 360, 180, 20, { oneWay: true, kind: 'leaf' })
-  ];
-
-  var waters = [
-    { x: 1710, y: 1048, w: 194, h: 180, kind: 'creek' },
-    { x: 3910, y: 1088, w: 730, h: 180, kind: 'fall' },
-    { x: 5560, y: 1180, w: 200, h: 80, kind: 'pool' }
-  ];
-
-  var pegs = [
-    { x: 1848, y: 812, r: 11, id: 'creek' },
-    { x: 2762, y: 792, r: 12, id: 'pulley' },
-    { x: 4070, y: 742, r: 11, id: 'fall1' },
-    { x: 4296, y: 700, r: 11, id: 'fall2' },
-    { x: 4524, y: 742, r: 11, id: 'fall3' },
-    { x: 5288, y: 900, r: 10, id: 'tree1' },
-    { x: 5288, y: 740, r: 10, id: 'tree2' },
-    { x: 5288, y: 580, r: 10, id: 'tree3' }
-  ];
-
-  var levers = [
-    { x: 3348, y: GY - 36, w: 36, h: 36, id: 'gate' }
-  ];
-
-  var flowers = [
-    { x: 6040, y: 400, r: 26, id: 0 },
-    { x: 6288, y: 400, r: 26, id: 1 },
-    { x: 6520, y: 400, r: 26, id: 2 },
-    { x: 6768, y: 400, r: 26, id: 3 },
-    { x: 7008, y: 400, r: 26, id: 4 },
-    { x: 7248, y: 400, r: 26, id: 5 },
-    { x: 7488, y: 400, r: 26, id: 6 }
-  ];
-
-  // 30 glimmer motes
-  var motes = [
-    { x: 220, y: 930 }, { x: 340, y: 930 }, { x: 500, y: 860 },
-    { x: 640, y: 930 }, { x: 820, y: 930 }, { x: 1040, y: 848 },
-    { x: 1320, y: 930 }, { x: 1480, y: 930 },
-    { x: 1848, y: 860 }, { x: 2060, y: 930 }, { x: 2220, y: 930 },
-    { x: 2360, y: 930 },
-    { x: 2540, y: 930 }, { x: 2762, y: 860 }, { x: 3020, y: 808 },
-    { x: 3220, y: 930 }, { x: 3440, y: 930 },
-    { x: 3780, y: 930 }, { x: 4030, y: 880 }, { x: 4250, y: 830 },
-    { x: 4480, y: 880 }, { x: 4760, y: 930 },
-    { x: 5240, y: 1040 }, { x: 5420, y: 880 }, { x: 5240, y: 640 },
-    { x: 5420, y: 500 },
-    { x: 5900, y: 390 }, { x: 6400, y: 390 }, { x: 6900, y: 390 },
-    { x: 7420, y: 390 }
-  ];
-
-  var charms = [
-    { x: 1258, y: 772, id: 0, name: 'Meadow Charm' },
-    { x: 3036, y: 808, id: 1, name: 'Pulley Charm' },
-    { x: 5128, y: 760, id: 2, name: 'Hollow Charm' }
-  ];
-
-  var lanterns = [
-    { x: 140, y: GY, id: 0, name: 'Meadow Lantern' },
-    { x: 1488, y: GY, id: 1, name: 'Creek Lantern' },
-    { x: 2060, y: GY, id: 2, name: 'Far Bank Lantern' },
-    { x: 2488, y: GY, id: 3, name: 'Garden Lantern' },
-    { x: 3220, y: GY, id: 4, name: 'Gate Lantern' },
-    { x: 3720, y: GY, id: 5, name: 'Falls Lantern' },
-    { x: 4780, y: 980, id: 6, name: 'Pool Lantern' },
-    { x: 5220, y: 1100, id: 7, name: 'Root Lantern' },
-    { x: 5560, y: 430, id: 8, name: 'Crown Lantern' },
-    { x: 6400, y: 430, id: 9, name: 'Canopy Lantern' },
-    { x: 7360, y: 430, id: 10, name: 'Moth Lantern' }
-  ];
-
-  var winds = [
-    { x: 3920, y: 640, w: 780, h: 420, fx: 210, fy: -30 }
-  ];
-
-  var inks = [
-    { x: 1680, y: 760, w: 360, h: 280 },
-    { x: 2620, y: 760, w: 280, h: 420 },
-    { x: 3880, y: 620, w: 860, h: 460 },
-    { x: 5120, y: 420, w: 460, h: 720 },
-    { x: 5980, y: 240, w: 1700, h: 260 }
-  ];
-
-  var hints = [
-    { x: 200, y: 900, t: 'Walk together. The thread keeps you close.' },
-    { x: 500, y: 860, t: 'Jump the little gap.' },
-    { x: 1100, y: 860, t: 'Tap Swap — your partner becomes the light that leads.' },
-    { x: 1680, y: 900, t: 'Swing! Your partner holds the thread.' },
-    { x: 2700, y: 900, t: 'Drape the thread over the peg to lift your friend.' },
-    { x: 3260, y: 920, t: 'A lever. Grab it, or just brush past.' },
-    { x: 4000, y: 860, t: 'The falls are loud. Swing through the gusts.' },
-    { x: 5260, y: 980, t: 'Climb the hollow tree. Leapfrog, swap, rise.' },
-    { x: 6000, y: 380, t: 'Thread the lantern flowers. Wake the Great Moth.' }
-  ];
-
-  var sections = [
-    { id: 'meadow', name: 'Glowmoth Meadow', x0: 0, x1: 1560, camX: 420, camY: 860 },
-    { id: 'creek', name: 'Lantern Creek', x0: 1560, x1: 2420, camX: 1860, camY: 860 },
-    { id: 'pulley', name: 'Peg Garden', x0: 2420, x1: 3690, camX: 3000, camY: 860 },
-    { id: 'falls', name: 'Whisper Falls', x0: 3690, x1: 5140, camX: 4300, camY: 820 },
-    { id: 'tree', name: 'Hollow Tree', x0: 5140, x1: 5750, camX: 5340, camY: 760 },
-    { id: 'finale', name: 'Great Moth Canopy', x0: 5750, x1: 7900, camX: 6800, camY: 340 }
-  ];
-
   root.LL_LEVEL = {
     name: 'Glowmoth Hollow',
-    w: 8300,
-    h: 1400,
-    gy: GY,
-    spawn: { x: 180, y: GY - 15 },
-    spawn2: { x: 214, y: GY - 15 },
-    platforms: platforms,
-    waters: waters,
-    pegs: pegs,
-    levers: levers,
-    flowers: flowers,
-    motes: motes,
-    charms: charms,
-    lanterns: lanterns,
-    winds: winds,
-    inks: inks,
-    hints: hints,
-    sections: sections,
-    moth: { x: 7680, y: 300 },
-    gate: { x: 3520, y: 900, w: 28, h: 80 },
-    killY: 1160
+    w: 47200,
+    h: 1900,
+    gy: 1120,
+    spawn: { x: 180, y: 1105 },
+    spawn2: { x: 220, y: 1105 },
+    platforms: [{"x":0,"y":1120,"w":980,"h":240,"kind":"meadow"},{"x":1080,"y":1120,"w":1120,"h":240,"kind":"meadow"},{"x":430,"y":1040,"w":160,"h":22,"kind":"leaf","oneWay":true},{"x":1280,"y":1032,"w":180,"h":22,"kind":"leaf","oneWay":true},{"x":1680,"y":980,"w":150,"h":22,"kind":"leaf","oneWay":true},{"x":2320,"y":1120,"w":700,"h":240,"kind":"meadow"},{"x":3180,"y":1048,"w":90,"h":20,"kind":"stone"},{"x":3380,"y":1120,"w":900,"h":240,"kind":"meadow"},{"x":4400,"y":1036,"w":170,"h":22,"kind":"leaf","oneWay":true},{"x":4680,"y":1120,"w":1100,"h":240,"kind":"meadow"},{"x":5920,"y":1040,"w":86,"h":18,"kind":"stone"},{"x":6120,"y":1120,"w":2080,"h":240,"kind":"meadow"},{"x":8200,"y":1120,"w":520,"h":240,"kind":"bank"},{"x":8880,"y":1056,"w":78,"h":18,"kind":"stone"},{"x":9100,"y":1120,"w":640,"h":240,"kind":"bank"},{"x":9900,"y":1048,"w":80,"h":18,"kind":"stone"},{"x":10140,"y":1120,"w":700,"h":240,"kind":"bank"},{"x":11000,"y":1044,"w":84,"h":18,"kind":"stone"},{"x":11240,"y":1120,"w":780,"h":240,"kind":"bank"},{"x":12180,"y":1052,"w":76,"h":18,"kind":"stone"},{"x":12420,"y":1120,"w":900,"h":240,"kind":"bank"},{"x":13480,"y":1120,"w":3320,"h":240,"kind":"bank"},{"x":16800,"y":1120,"w":900,"h":240,"kind":"moss"},{"x":17700,"y":1260,"w":160,"h":40,"kind":"pit"},{"x":17720,"y":1188,"w":90,"h":18,"kind":"stone","oneWay":true},{"x":17860,"y":1120,"w":520,"h":240,"kind":"moss"},{"x":18440,"y":1000,"w":280,"h":24,"kind":"leaf","oneWay":true},{"x":18800,"y":1120,"w":1400,"h":240,"kind":"moss"},{"x":20340,"y":1120,"w":1600,"h":240,"kind":"moss"},{"x":22080,"y":1040,"w":180,"h":22,"kind":"leaf","oneWay":true},{"x":22340,"y":1120,"w":2660,"h":240,"kind":"moss"},{"x":21480,"y":1020,"w":28,"h":100,"kind":"gate","gate":true},{"x":25000,"y":1120,"w":480,"h":240,"kind":"wet"},{"x":25620,"y":1120,"w":210,"h":28,"kind":"wet"},{"x":25980,"y":1096,"w":210,"h":28,"kind":"wet"},{"x":26340,"y":1072,"w":210,"h":28,"kind":"wet"},{"x":26700,"y":1120,"w":210,"h":28,"kind":"wet"},{"x":27060,"y":1096,"w":210,"h":28,"kind":"wet"},{"x":27420,"y":1072,"w":210,"h":28,"kind":"wet"},{"x":27780,"y":1120,"w":210,"h":28,"kind":"wet"},{"x":28140,"y":1096,"w":210,"h":28,"kind":"wet"},{"x":28500,"y":1072,"w":210,"h":28,"kind":"wet"},{"x":28860,"y":1120,"w":210,"h":28,"kind":"wet"},{"x":29220,"y":1096,"w":210,"h":28,"kind":"wet"},{"x":29580,"y":1072,"w":210,"h":28,"kind":"wet"},{"x":29940,"y":1120,"w":210,"h":28,"kind":"wet"},{"x":30300,"y":1096,"w":210,"h":28,"kind":"wet"},{"x":30660,"y":1072,"w":210,"h":28,"kind":"wet"},{"x":31020,"y":1120,"w":210,"h":28,"kind":"wet"},{"x":31380,"y":1104,"w":210,"h":28,"kind":"wet"},{"x":31740,"y":1104,"w":210,"h":28,"kind":"wet"},{"x":32100,"y":1104,"w":210,"h":28,"kind":"wet"},{"x":32460,"y":1104,"w":210,"h":28,"kind":"wet"},{"x":32880,"y":1120,"w":1920,"h":240,"kind":"wet"},{"x":34740,"y":1500,"w":820,"h":80,"kind":"bark"},{"x":34790,"y":1208,"w":160,"h":22,"kind":"bark"},{"x":34840,"y":1304,"w":180,"h":22,"kind":"bark"},{"x":34880,"y":1400,"w":200,"h":22,"kind":"bark"},{"x":34780,"y":360,"w":30,"h":700,"kind":"bark"},{"x":35740,"y":520,"w":30,"h":780,"kind":"bark"},{"x":34920,"y":1420,"w":250,"h":22,"kind":"bark","oneWay":true},{"x":35240,"y":1354,"w":250,"h":22,"kind":"bark","oneWay":true},{"x":34920,"y":1288,"w":250,"h":22,"kind":"bark","oneWay":true},{"x":35240,"y":1222,"w":250,"h":22,"kind":"bark","oneWay":true},{"x":34920,"y":1156,"w":250,"h":22,"kind":"bark","oneWay":true},{"x":35240,"y":1090,"w":250,"h":22,"kind":"bark","oneWay":true},{"x":34920,"y":1024,"w":250,"h":22,"kind":"bark","oneWay":true},{"x":35240,"y":958,"w":250,"h":22,"kind":"bark","oneWay":true},{"x":34920,"y":892,"w":250,"h":22,"kind":"bark","oneWay":true},{"x":35240,"y":826,"w":250,"h":22,"kind":"bark","oneWay":true},{"x":34920,"y":760,"w":250,"h":22,"kind":"bark","oneWay":true},{"x":35240,"y":694,"w":250,"h":22,"kind":"bark","oneWay":true},{"x":34920,"y":628,"w":250,"h":22,"kind":"bark","oneWay":true},{"x":35240,"y":562,"w":250,"h":22,"kind":"bark","oneWay":true},{"x":34920,"y":496,"w":250,"h":22,"kind":"bark","oneWay":true},{"x":35240,"y":430,"w":250,"h":22,"kind":"bark","oneWay":true},{"x":34640,"y":980,"w":110,"h":20,"kind":"bark","oneWay":true},{"x":35280,"y":360,"w":520,"h":28,"kind":"bark"},{"x":35800,"y":360,"w":11200,"h":70,"kind":"canopy"},{"x":46880,"y":80,"w":40,"h":300,"kind":"canopy"},{"x":37200,"y":280,"w":170,"h":20,"kind":"leaf","oneWay":true},{"x":39600,"y":270,"w":170,"h":20,"kind":"leaf","oneWay":true},{"x":42400,"y":280,"w":180,"h":20,"kind":"leaf","oneWay":true}],
+    waters: [{"x":980,"y":1188,"w":100,"h":160,"kind":"creek"},{"x":3020,"y":1188,"w":160,"h":160,"kind":"creek"},{"x":5780,"y":1188,"w":140,"h":160,"kind":"creek"},{"x":8720,"y":1180,"w":160,"h":180,"kind":"creek"},{"x":9740,"y":1180,"w":160,"h":180,"kind":"creek"},{"x":10840,"y":1180,"w":160,"h":180,"kind":"creek"},{"x":12020,"y":1180,"w":160,"h":180,"kind":"creek"},{"x":17700,"y":1288,"w":160,"h":80,"kind":"pool"},{"x":25480,"y":1220,"w":7400,"h":280,"kind":"fall"},{"x":35440,"y":1620,"w":220,"h":80,"kind":"pool"}],
+    pegs: [{"x":2460,"y":930,"r":12,"id":"meadow1"},{"x":4520,"y":920,"r":12,"id":"meadow2"},{"x":8800,"y":900,"r":12,"id":"creek1"},{"x":9820,"y":888,"r":12,"id":"creek2"},{"x":10920,"y":880,"r":12,"id":"creek3"},{"x":12100,"y":890,"r":12,"id":"creek4"},{"x":17780,"y":980,"r":13,"id":"pulley"},{"x":25900,"y":860,"r":12,"id":"fall1"},{"x":27040,"y":840,"r":12,"id":"fall2"},{"x":28200,"y":830,"r":12,"id":"fall3"},{"x":29360,"y":840,"r":12,"id":"fall4"},{"x":30520,"y":830,"r":12,"id":"fall5"},{"x":31680,"y":840,"r":12,"id":"fall6"},{"x":35240,"y":1280,"r":11,"id":"tree1"},{"x":35240,"y":1080,"r":11,"id":"tree2"},{"x":35240,"y":880,"r":11,"id":"tree3"},{"x":35240,"y":680,"r":11,"id":"tree4"},{"x":35240,"y":500,"r":11,"id":"tree5"}],
+    levers: [{ x: 20840, y: 1084, w: 36, h: 36, id: 'gate' }],
+    flowers: [{"x":36800,"y":328,"r":26,"id":0},{"x":37900,"y":328,"r":26,"id":1},{"x":39000,"y":328,"r":26,"id":2},{"x":40100,"y":328,"r":26,"id":3},{"x":41200,"y":328,"r":26,"id":4},{"x":42300,"y":328,"r":26,"id":5},{"x":43400,"y":328,"r":26,"id":6}],
+    motes: [{"x":240,"y":1070},{"x":560,"y":1070},{"x":900,"y":1070},{"x":1300,"y":990},{"x":1680,"y":940},{"x":2200,"y":1070},{"x":2700,"y":1070},{"x":3400,"y":1070},{"x":4000,"y":1070},{"x":4800,"y":1070},{"x":5300,"y":1070},{"x":6400,"y":1070},{"x":7600,"y":1070},{"x":8500,"y":1070},{"x":9400,"y":1070},{"x":10600,"y":1070},{"x":11800,"y":1070},{"x":13000,"y":1070},{"x":15000,"y":1070},{"x":17200,"y":1070},{"x":18600,"y":960},{"x":20600,"y":1070},{"x":22800,"y":1070},{"x":25800,"y":1040},{"x":28600,"y":1020},{"x":31400,"y":1040},{"x":35040,"y":1360},{"x":35340,"y":1100},{"x":35100,"y":760},{"x":36400,"y":310}],
+    charms: [{"x":1740,"y":940,"id":0,"name":"Meadow Charm"},{"x":18560,"y":960,"id":1,"name":"Pulley Charm"},{"x":34690,"y":940,"id":2,"name":"Hollow Charm"}],
+    lanterns: [{"x":160,"y":1120,"id":0,"name":"Meadow Lantern"},{"x":1500,"y":1120,"id":1,"name":"Brook Lantern"},{"x":3000,"y":1120,"id":2,"name":"Grove Lantern"},{"x":5000,"y":1120,"id":3,"name":"Bend Lantern"},{"x":7000,"y":1120,"id":4,"name":"Creek Lantern"},{"x":8400,"y":1120,"id":5,"name":"Near Bank"},{"x":9800,"y":1120,"id":6,"name":"Mid Creek"},{"x":11800,"y":1120,"id":7,"name":"Far Creek"},{"x":15000,"y":1120,"id":8,"name":"Garden Gate"},{"x":17000,"y":1120,"id":9,"name":"Peg Garden"},{"x":19200,"y":1120,"id":10,"name":"High Path"},{"x":21600,"y":1120,"id":11,"name":"Lever Lantern"},{"x":23600,"y":1120,"id":12,"name":"Falls Lantern"},{"x":25200,"y":1120,"id":13,"name":"Spray Lantern"},{"x":28600,"y":1080,"id":14,"name":"Mist Lantern"},{"x":32200,"y":1120,"id":15,"name":"Pool Lantern"},{"x":35040,"y":1500,"id":16,"name":"Root Lantern"},{"x":35340,"y":1000,"id":17,"name":"Hollow Lantern"},{"x":35480,"y":360,"id":18,"name":"Crown Lantern"},{"x":37200,"y":360,"id":19,"name":"Canopy Lantern"},{"x":42000,"y":360,"id":20,"name":"Star Lantern"},{"x":45200,"y":360,"id":21,"name":"Moth Lantern"}],
+    rings: [{"x":2500,"y":980,"r":34},{"x":4560,"y":970,"r":34},{"x":8840,"y":960,"r":36},{"x":10960,"y":940,"r":36},{"x":27080,"y":900,"r":38},{"x":30560,"y":890,"r":38},{"x":35240,"y":1180,"r":34},{"x":40000,"y":250,"r":36}],
+    winds: [{"x":25600,"y":780,"w":7200,"h":420,"fx":160,"fy":-20}],
+    hints: [{"x":220,"y":1060,"t":"Walk together. The thread keeps you close."},{"x":1000,"y":1060,"t":"Jump the little brook."},{"x":2400,"y":1060,"t":"Swing! Your partner holds the thread."},{"x":4500,"y":1060,"t":"Pump the swing, then release at the peak."},{"x":8700,"y":1060,"t":"The creek is wider. Swing across."},{"x":17640,"y":1100,"t":"Drape the thread over the peg to lift your friend."},{"x":20800,"y":1060,"t":"A lever. Grab it, or just brush past."},{"x":25600,"y":1040,"t":"The falls are loud. Swing through the gusts."},{"x":35000,"y":1440,"t":"Climb the hollow tree. Leapfrog, swap, rise."},{"x":36600,"y":310,"t":"Thread the lantern flowers. Wake the Great Moth."}],
+    sections: [{"id":"meadow","name":"Glowmoth Meadow","x0":0,"x1":8200,"camX":600,"camY":1000},{"id":"creek","name":"Lantern Creek","x0":8200,"x1":16800,"camX":9800,"camY":1000},{"id":"pulley","name":"Peg Garden","x0":16800,"x1":25000,"camX":19000,"camY":1000},{"id":"falls","name":"Whisper Falls","x0":25000,"x1":34800,"camX":29000,"camY":980},{"id":"tree","name":"Hollow Tree","x0":34800,"x1":35840,"camX":35240,"camY":900},{"id":"finale","name":"Great Moth Canopy","x0":35840,"x1":47000,"camX":40000,"camY":260}],
+    moth: { x: 45600, y: 210 },
+    gate: { x: 21480, y: 1020, w: 28, h: 100 },
+    killY: 1720,
+    tree: { x0: 34800, x1: 35840, base: 1500, top: 360 }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
