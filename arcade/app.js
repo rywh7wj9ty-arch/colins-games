@@ -24,6 +24,7 @@ var GAMES=[
  {id:'orbiloo',name:'Orbiloo',tagline:'Loop round tiny smiling planets and leap between them. 26 levels across 5 worlds, with Grumbo and Luma at the end.',url:'https://rywh7wj9ty-arch.github.io/colins-games/orbiloo/',accent:'#8fd3ff'},
  {id:'nibdash',name:"Bopsy's Big Dash",tagline:'A bouncy classic platformer. Bop baddies, bump shiny blocks, grow big and race to the flag for a trophy. One level.',url:'https://rywh7wj9ty-arch.github.io/colins-games/nibdash/',accent:'#ff9a3a'},
  {id:'spindle-isle',name:'Spindle Isle',tagline:'v1.2 · Turn a floating golden-hour isle. Tilt it, and Pip rolls to the flower.',url:'https://rywh7wj9ty-arch.github.io/colins-games/spindle-isle/',accent:'#ffc85a'},
+ {id:'lanternlings',name:'Lanternlings',tagline:'v1.0 · Two lantern sprites, one glowing thread. Swing, swap and wake the Great Moth.',url:'https://rywh7wj9ty-arch.github.io/colins-games/lanternlings/',accent:'#ffd36a'},
 ];
 (function(){
  var root=document.getElementById('games');
