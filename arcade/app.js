@@ -4,7 +4,7 @@ var GAMES=[
  {id:'starfall',name:'Starfall',tagline:'Minesweeper on a glowing hex planet.',url:'https://rywh7wj9ty-arch.github.io/colins-games/starfall/',accent:'#6ee2ff'},
  {id:'lumen',name:'Lumen',tagline:'Glass Tetris with music that plays along.',url:'https://rywh7wj9ty-arch.github.io/colins-games/lumen/',accent:'#c49bff'},
  {id:'pocket-weather',name:'Pocket Weather',tagline:'Be the weather. Guide the wanderer.',url:'https://rywh7wj9ty-arch.github.io/colins-games/pocket-weather/',accent:'#ffd36b'},
- {id:'hue-dash',name:'Hue Dash',tagline:'Switch colour. Match the landing. Run.',url:'https://rywh7wj9ty-arch.github.io/colins-games/hue-dash/',accent:'#ff7ac0'},
+ {id:'hue-dash',name:'Hue Dash',tagline:'v1.5 · Switch colour. Match the landing. Run.',url:'https://rywh7wj9ty-arch.github.io/colins-games/hue-dash/',accent:'#ff7ac0'},
  {id:'cubby-isle',name:'Cubby Isle',tagline:'Bonk blocks. Build a cosy island.',url:'https://rywh7wj9ty-arch.github.io/colins-games/cubby-isle/',accent:'#8fe39a'},
  {id:'dig-buddies',name:'Dig Buddies',tagline:'Dig the garden. Dodge the Boomshrooms.',url:'https://rywh7wj9ty-arch.github.io/colins-games/dig-buddies/',accent:'#ffb36b'},
  {id:'hollow-isle',name:'Hollow Isle',tagline:'Keep the lantern lit. Outlast the fog.',url:'https://rywh7wj9ty-arch.github.io/colins-games/hollow-isle/',accent:'#9b7cff'},

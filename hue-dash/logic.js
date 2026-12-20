@@ -11,6 +11,14 @@ export const COLORS = [null, 'magenta', 'gold', 'cyan'];
 export const PHYS = { tight: false };
 export function setPhysics(on) { PHYS.tight = !!on; }
 export const TIGHT = { JUMP: 19.2, DJUMP: 16.8, FALL_G: 1.3, SLIDE_V: 3.5, WALL_T: 2.5 };
+// v1.5 feel (Settings > New in v1.5): longer coyote/buffer, kinder colour grace, corner lips, wall-jump coyote.
+// Off = exact v1.4 windows.
+export const FEEL = { on: false };
+export function setFeel(on) { FEEL.on = !!on; }
+const coyoteT = () => FEEL.on ? 0.13 : COYOTE;
+const bufferT = () => FEEL.on ? 0.18 : BUFFER;
+const graceT = () => FEEL.on ? 0.11 : GRACE;
+const stepUp = () => FEEL.on ? 0.52 : STEP_UP;
 // v1.4 boss chase: colour cycles on a beat; while you match it the boss falls back, otherwise it gains
 export function bossCol(lvl, t) { return 1 + (Math.floor(t / lvl.boss.cp) % lvl.ncol); }
 
@@ -62,11 +70,11 @@ export function step(s, lvl, inp) {
   if (s.dead || s.fin) return s;
   const n = lvl.ncol;
   for (let k = 0; k < (inp.sw || 0); k++) { s.col = nextColor(s.col, n); s.switches++; }
-  if (inp.jp) s.bufT = BUFFER;
+  if (inp.jp) s.bufT = bufferT();
   if (s.bufT > 0) {
-    const coyote = !s.grounded && s.coy && s.airT < COYOTE && s.vy * s.gs <= 0;
+    const coyote = !s.grounded && s.coy && s.airT < coyoteT() && s.vy * s.gs <= 0;
     if (s.grounded || coyote) { s.vy = (PHYS.tight ? TIGHT.JUMP : JUMP) * s.gs; s.grounded = false; s.coy = false; s.holdT = 0; s.holding = !!inp.jh; s.jumpsN++; s.bufT = 0; }
-    else if (inp.jp && PHYS.tight && s.wallPrev && s.wj > 0) { s.wj = 0; s.vy = TIGHT.JUMP * s.gs; s.holdT = 0; s.holding = true; s.jumpsN++; s.walls++; s.bufT = 0; }
+    else if (inp.jp && PHYS.tight && (s.wallPrev || (FEEL.on && s.onWall)) && s.wj > 0) { s.wj = 0; s.vy = TIGHT.JUMP * s.gs; s.holdT = 0; s.holding = true; s.jumpsN++; s.walls++; s.bufT = 0; s.onWall = false; }
     else if (inp.jp && s.jumps > 0) { s.jumps--; s.vy = (PHYS.tight ? TIGHT.DJUMP : DJUMP) * s.gs; s.holdT = 0; s.holding = true; s.jumpsN++; s.bufT = 0; }
     else s.bufT -= DT;
   }
@@ -97,13 +105,15 @@ export function step(s, lvl, inp) {
     if (gs > 0) {
       if (s.vy <= 0 && py >= top - eps) { s.y = top; s.vy = 0; s.grounded = true; if (!support || (s.x >= p.x && s.x <= p.x + p.w)) support = p; }
       else if (s.vy > 0 && py + PH <= bot + eps) { s.y = bot - PH; s.vy = 0; touch(s, p, t); }
-      else if (top - s.y <= STEP_UP) { s.y = top; s.vy = 0; s.grounded = true; s.stepUps = (s.stepUps || 0) + 1; if (!support) support = p; }   // forgiving edge: clipped a lip, pop up onto it
+      else if (top - s.y <= stepUp()) { s.y = top; s.vy = 0; s.grounded = true; s.stepUps = (s.stepUps || 0) + 1; if (!support) support = p; }   // forgiving edge: clipped a lip, pop up onto it
+      else if (FEEL.on && s.vy <= 0 && top - s.y <= stepUp() + 0.18 && s.x + PW > p.x && s.x - PW < p.x + 0.22) { s.y = top; s.vy = 0; s.grounded = true; if (!support) support = p; }   // v1.5 corner lip
       else if (PHYS.tight && px + PW <= p.x + 0.08) { s.x = p.x - PW - 0.001; s.onWall = true; }   // v1.4 wall contact instead of a crash
       else { die(s, 'crash'); return s; }
     } else {
       if (s.vy >= 0 && py <= bot + eps) { s.y = bot; s.vy = 0; s.grounded = true; if (!support || (s.x >= p.x && s.x <= p.x + p.w)) support = p; }
       else if (s.vy < 0 && py - PH >= top - eps) { s.y = top + PH; s.vy = 0; touch(s, p, t); }
-      else if (s.y - bot <= STEP_UP) { s.y = bot; s.vy = 0; s.grounded = true; s.stepUps = (s.stepUps || 0) + 1; if (!support) support = p; }
+      else if (s.y - bot <= stepUp()) { s.y = bot; s.vy = 0; s.grounded = true; s.stepUps = (s.stepUps || 0) + 1; if (!support) support = p; }
+      else if (FEEL.on && s.vy >= 0 && s.y - bot <= stepUp() + 0.18 && s.x + PW > p.x && s.x - PW < p.x + 0.22) { s.y = bot; s.vy = 0; s.grounded = true; if (!support) support = p; }
       else if (PHYS.tight && px + PW <= p.x + 0.08) { s.x = p.x - PW - 0.001; s.onWall = true; }
       else { die(s, 'crash'); return s; }
     }
@@ -144,7 +154,7 @@ export function step(s, lvl, inp) {
       if (!(s.grav & bit) && s.x >= e.x) { s.grav |= bit; s.gs = -s.gs; s.grounded = false; s.jumps = 1; s.y += s.gs < 0 ? PH : -PH; s.vy = 0; }
     }
   }
-  if (mis) { s.graceT += DT; if (s.graceT > GRACE) { die(s, 'color'); return s; } } else if (s.graceT > 0) { s.saves++; s.graceT = 0; }
+  if (mis) { s.graceT += DT; if (s.graceT > graceT()) { die(s, 'color'); return s; } } else if (s.graceT > 0) { s.saves++; s.graceT = 0; }
   if (s.y < (lvl.minY ?? -14) || s.y > (lvl.maxY ?? 30)) { die(s, 'fall'); return s; }
   if (lvl.boss) { const sp = speedAt(lvl, s) * (s.col === bossCol(lvl, s.t) ? lvl.boss.slow : lvl.boss.fast); s.bx += sp * DT; if (s.bx > s.x - 0.8) { die(s, 'caught'); return s; } }
   s.t += DT; s.step++;
