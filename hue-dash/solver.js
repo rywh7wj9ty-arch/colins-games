@@ -1,4 +1,4 @@
-import { prepare, newState, clone, step, bossCol } from './logic.js?v=202610271655';
+import { prepare, newState, clone, step, bossCol } from './logic.js?v=202612201500';
 // Beam search over jump decisions; colour taps chosen just-in-time (one step dry run).
 export function solve(lvl, opts = {}) {
   const { width = 260, K = 4 } = opts;
