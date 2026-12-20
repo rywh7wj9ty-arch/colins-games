@@ -12,7 +12,9 @@ const OUT = '/opt/cursor/artifacts';
 fs.mkdirSync(OUT, { recursive: true });
 const PAGE = process.env.SPINDLE_URL || 'http://127.0.0.1:8765/spindle-isle/';
 const URL_V10 = new URL('../spindle-isle-v1.0/', PAGE).href;
+const URL_V11 = new URL('../spindle-isle-v1.1/', PAGE).href;
 const FEATS = ['sky', 'water', 'foliage', 'light', 'pip', 'life', 'juice', 'feel', 'results'];
+const FEATS12 = ['touch', 'spin', 'roll', 'tells', 'prompts', 'frame', 'craft', 'garden', 'sky12', 'water12', 'mill', 'bloom12'];
 
 function predFactory() {
   return null;
@@ -71,11 +73,11 @@ async function run(browserType, name, opts = {}) {
     hasTouch: true,
   });
   await context.addInitScript((on) => {
-    if (localStorage.getItem('spindle-isle-v11-settings')) return;
-    const ids = ['sky', 'water', 'foliage', 'light', 'pip', 'life', 'juice', 'feel', 'results'];
+    if (localStorage.getItem('spindle-isle-v12-settings')) return;
+    const ids = ['sky', 'water', 'foliage', 'light', 'pip', 'life', 'juice', 'feel', 'results', 'touch', 'spin', 'roll', 'tells', 'prompts', 'frame', 'craft', 'garden', 'sky12', 'water12', 'mill', 'bloom12'];
     const feats = {};
     ids.forEach((id) => { feats[id] = on; });
-    localStorage.setItem('spindle-isle-v11-settings', JSON.stringify({
+    localStorage.setItem('spindle-isle-v12-settings', JSON.stringify({
       music: 0.7, sfx: 0.85, bright: 1, muted: false, feats,
     }));
   }, features);
@@ -89,23 +91,24 @@ async function run(browserType, name, opts = {}) {
   await page.evaluate(() => window.__spindle.lockTier(0));
 
   const ver = await page.evaluate(() => document.querySelector('.ver').textContent.trim());
-  if (ver !== 'v1.1') throw new Error(name + ' title version ' + ver);
+  if (ver !== 'v1.2') throw new Error(name + ' title version ' + ver);
   const booted = await page.evaluate(() => ({
     feats: window.__spindle.features(),
     look: window.__spindle.look(),
   }));
-  for (const id of FEATS) {
+  for (const id of FEATS.concat(FEATS12)) {
     if (!!booted.feats[id] !== features) throw new Error(name + ' feat ' + id + '=' + booted.feats[id]);
   }
   if (features) {
     if (booted.look.sky !== 'painted' || booted.look.water !== 'sparkle') {
       throw new Error(name + ' expected painted look ' + JSON.stringify(booted.look));
     }
-    for (const id of ['foliage', 'light', 'pip', 'life', 'juice', 'feel']) {
+    for (const id of ['foliage', 'light', 'pip', 'life', 'juice', 'feel', 'craft', 'garden', 'sky12', 'water12', 'mill', 'bloom12']) {
       if (!booted.look[id]) throw new Error(name + ' look.' + id + ' off');
     }
   } else if (booted.look.sky !== 'plain' || booted.look.water !== 'plain'
-    || booted.look.foliage || booted.look.light || booted.look.pip || booted.look.life || booted.look.juice || booted.look.feel) {
+    || booted.look.foliage || booted.look.light || booted.look.pip || booted.look.life || booted.look.juice || booted.look.feel
+    || booted.look.craft || booted.look.garden || booted.look.sky12 || booted.look.water12 || booted.look.mill || booted.look.bloom12) {
     throw new Error(name + ' switches off should match v1.0 look ' + JSON.stringify(booted.look));
   }
   if (shots === 'full') await shot(page, 'spindle_title.png');
@@ -115,33 +118,41 @@ async function run(browserType, name, opts = {}) {
   await page.click('#btn-settings');
   await page.waitForSelector('#settings:not(.hidden)');
   const settingsInfo = await page.evaluate((on) => {
-    const buttons = [...document.querySelectorAll('#feats button')];
-    const link = document.querySelector('#older a');
+    const buttons = [...document.querySelectorAll('#feats button, #feats12 button')];
+    const links = [...document.querySelectorAll('#older a')].map((a) => ({ href: a.getAttribute('href'), label: a.textContent }));
+    const heads = [...document.querySelectorAll('#settings h3')].map((h) => h.textContent);
     return {
       music: document.getElementById('music').value,
       sfx: document.getElementById('sfx').value,
       bright: document.getElementById('bright').value,
       older: document.getElementById('older').children.length,
-      href: link ? link.getAttribute('href') : '',
-      label: link ? link.textContent : '',
+      links,
       switches: buttons.length,
       ons: buttons.filter((b) => b.classList.contains('on')).length,
-      head: document.querySelector('#settings h3') ? document.querySelector('#settings h3').textContent : '',
+      heads,
       expectOn: on,
     };
   }, features);
-  if (settingsInfo.head !== 'New in 1.1') throw new Error('missing New in 1.1 group');
-  if (settingsInfo.switches !== FEATS.length) throw new Error('switch count ' + settingsInfo.switches);
-  if (settingsInfo.ons !== (features ? FEATS.length : 0)) throw new Error('switch states ' + settingsInfo.ons);
-  if (settingsInfo.older !== 1 || !String(settingsInfo.href).includes('spindle-isle-v1.0')) {
-    throw new Error('older versions link missing ' + JSON.stringify(settingsInfo));
+  if (!settingsInfo.heads.includes('New in 1.2') || !settingsInfo.heads.includes('New in 1.1')) {
+    throw new Error('missing version groups ' + settingsInfo.heads.join(','));
   }
-  if (settingsInfo.label !== 'v1.0') throw new Error('older label ' + settingsInfo.label);
+  if (settingsInfo.switches !== FEATS.length + FEATS12.length) throw new Error('switch count ' + settingsInfo.switches);
+  if (settingsInfo.ons !== (features ? FEATS.length + FEATS12.length : 0)) throw new Error('switch states ' + settingsInfo.ons);
+  if (settingsInfo.older !== 2 || !settingsInfo.links.some((l) => String(l.href).includes('spindle-isle-v1.1'))
+    || !settingsInfo.links.some((l) => String(l.href).includes('spindle-isle-v1.0'))) {
+    throw new Error('older versions links missing ' + JSON.stringify(settingsInfo));
+  }
+  if (settingsInfo.links[0].label !== 'v1.1' || settingsInfo.links[1].label !== 'v1.0') {
+    throw new Error('older labels ' + JSON.stringify(settingsInfo.links));
+  }
   await page.evaluate(() => window.__spindle.setMuted(true));
   const muted = await page.evaluate(() => window.__spindle.audio());
   if (muted.master !== 0 || !muted.muted) throw new Error('mute did not zero the master gain: ' + JSON.stringify(muted));
   await page.evaluate(() => window.__spindle.setMuted(false));
-  if (shots === 'full') await shot(page, 'spindle_settings.png');
+  if (shots === 'full') {
+    await page.evaluate(() => { document.querySelector('#settings .panel').scrollTop = 0; });
+    await shot(page, 'spindle_settings.png');
+  }
   if (shots === 'plain') await shot(page, 'spindle_settings_off.png');
   await page.click('#settings-back');
 
@@ -156,6 +167,22 @@ async function run(browserType, name, opts = {}) {
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     const back = await page.evaluate(() => window.__spindle.look());
     if (back.sky !== 'painted') throw new Error('sky did not turn back on');
+    await page.evaluate(() => window.__spindle.setFeatures({
+      touch: false, spin: false, roll: false, tells: false, prompts: false, frame: false,
+      craft: false, garden: false, sky12: false, water12: false, mill: false, bloom12: false,
+    }));
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const classic12 = await page.evaluate(() => window.__spindle.look());
+    if (classic12.craft || classic12.garden || classic12.sky12 || classic12.water12 || classic12.mill || classic12.bloom12) {
+      throw new Error('v1.2 switches off should restore the v1.1 picture ' + JSON.stringify(classic12));
+    }
+    if (classic12.sky !== 'painted' || classic12.water !== 'sparkle' || !classic12.foliage) {
+      throw new Error('v1.1 picture missing after v1.2 switches off ' + JSON.stringify(classic12));
+    }
+    await page.evaluate(() => window.__spindle.setFeatures({
+      touch: true, spin: true, roll: true, tells: true, prompts: true, frame: true,
+      craft: true, garden: true, sky12: true, water12: true, mill: true, bloom12: true,
+    }));
   }
 
   // Safe areas are part of the layout, not just a comment.
@@ -234,8 +261,12 @@ async function run(browserType, name, opts = {}) {
   s = await hold(page, 0, 1, (st) => st.checkpoint >= 2 || st.fallen, 22000);
   if (!s || s.fallen) throw new Error(name + ' fell at the gear ' + JSON.stringify(s));
 
-  s = await hold(page, 1, 0.2, (st) => st.x > 2.6 || st.fallen, 14000);
-  s = await hold(page, 0, 1, (st) => st.seeds.includes('s4') || st.fallen, 14000);
+  // The east gap sits near the middle of the landing. A diagonal roll can ride the north curb past it.
+  await settle(page, 350);
+  s = await hold(page, 0, -1, (st) => st.z < 6.12 || st.fallen, 8000);
+  await settle(page, 250);
+  s = await hold(page, 1, 0, (st) => st.x > 2.6 || st.fallen, 14000);
+  s = await hold(page, 0, 1, (st) => st.seeds.includes('s4') || st.fallen, 16000);
   if (!s || !s.seeds.includes('s4')) throw new Error(name + ' missed the pool seed');
   if (shots === 'full') await shot(page, 'spindle_water.png');
   await turn(page, 1);
@@ -249,6 +280,7 @@ async function run(browserType, name, opts = {}) {
   await settle(page, 400);
   await turn(page, 1);
   await page.waitForFunction(() => window.__spindle.state.windCharge > 0.7, null, { timeout: 8000 });
+  if (shots === 'full') await shot(page, 'spindle_windmill.png');
   s = await hold(page, 0, 1, (st) => st.y > 1.65 || st.checkpoint >= 4 || st.fallen, 14000);
   await page.evaluate(() => window.__spindle.release());
   await page.waitForFunction(() => {
@@ -307,14 +339,14 @@ async function run(browserType, name, opts = {}) {
   } else if (!card.starsHidden || !card.bestHidden || card.saved) {
     throw new Error(name + ' results should match v1.0 ' + JSON.stringify(card));
   }
-  console.log(name, features ? 'v1.1' : 'classic', 'won', done.seeds.length + '/8', 'time', done.time.toFixed(1), 'tier', done.tier);
+  console.log(name, features ? 'v1.2' : 'classic', 'won', done.seeds.length + '/8', 'time', done.time.toFixed(1), 'tier', done.tier);
 
   // Service worker and its own cache.
   const sw = await page.evaluate(async () => {
     if (!('serviceWorker' in navigator)) return { ok: false, reason: 'no sw' };
     const reg = await navigator.serviceWorker.ready;
     const keys = await caches.keys();
-    const name = keys.find(k => k.startsWith('spindle-isle-v11-'));
+    const name = keys.find(k => k.startsWith('spindle-isle-v12-'));
     let hasStyle = false;
     if (name) {
       const cache = await caches.open(name);
@@ -356,14 +388,33 @@ async function run(browserType, name, opts = {}) {
     });
     if (frozenInfo.ver !== 'v1.0') throw new Error('frozen title ' + frozenInfo.ver);
     if (!frozenInfo.keys.some((k) => k.startsWith('spindle-isle-v10-'))) throw new Error('v1.0 cache missing ' + frozenInfo.keys.join(','));
-    if (!frozenInfo.keys.some((k) => k.startsWith('spindle-isle-v11-'))) throw new Error('v1.0 worker deleted the v1.1 cache ' + frozenInfo.keys.join(','));
+    if (!frozenInfo.keys.some((k) => k.startsWith('spindle-isle-v12-'))) throw new Error('v1.0 worker deleted the v1.2 cache ' + frozenInfo.keys.join(','));
     if (!frozenInfo.scope.includes('/spindle-isle-v1.0/')) throw new Error('v1.0 scope ' + frozenInfo.scope);
     if (frozenErrors.length) throw new Error('v1.0 console errors:\n' + frozenErrors.join('\n'));
     console.log('v1.0 standalone ok', frozenInfo.scope);
+
+    const mid = await context.newPage();
+    const midErrors = [];
+    mid.on('pageerror', (e) => midErrors.push(e.message));
+    mid.on('console', (m) => { if (m.type() === 'error') midErrors.push(m.text()); });
+    await mid.goto(URL_V11, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await mid.waitForFunction(() => window.__spindle && window.__spindle.ready, null, { timeout: 30000 });
+    const midInfo = await mid.evaluate(async () => {
+      const ver = document.querySelector('.ver').textContent.trim();
+      const reg = await navigator.serviceWorker.ready;
+      const keys = await caches.keys();
+      return { ver, keys, scope: reg.scope };
+    });
+    if (midInfo.ver !== 'v1.1') throw new Error('frozen v1.1 title ' + midInfo.ver);
+    if (!midInfo.keys.some((k) => k.startsWith('spindle-isle-v11-'))) throw new Error('v1.1 cache missing ' + midInfo.keys.join(','));
+    if (!midInfo.keys.some((k) => k.startsWith('spindle-isle-v12-'))) throw new Error('v1.1 worker deleted the v1.2 cache ' + midInfo.keys.join(','));
+    if (!midInfo.scope.includes('/spindle-isle-v1.1/')) throw new Error('v1.1 scope ' + midInfo.scope);
+    if (midErrors.length) throw new Error('v1.1 console errors:\n' + midErrors.join('\n'));
+    console.log('v1.1 standalone ok', midInfo.scope);
   }
 
   await browser.close();
-  console.log(name, features ? 'v1.1' : 'classic', 'ok');
+  console.log(name, features ? 'v1.2' : 'classic', 'ok');
 }
 
 const which = process.argv[2] || 'both';

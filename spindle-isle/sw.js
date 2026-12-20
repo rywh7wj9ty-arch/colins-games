@@ -1,7 +1,7 @@
-/* Spindle Isle v1.1. Scope is this folder. Only v1.1 caches are cleaned,
-   so the frozen /spindle-isle-v1.0/ copy keeps its own cache. */
-const CACHE = 'spindle-isle-v11-20261120';
-const PREFIX = 'spindle-isle-v11-';
+/* Spindle Isle v1.2. Scope is this folder. Only v1.2 caches are cleaned,
+   so the frozen /spindle-isle-v1.1/ and /spindle-isle-v1.0/ copies keep theirs. */
+const CACHE = 'spindle-isle-v12-20261220';
+const PREFIX = 'spindle-isle-v12-';
 const ASSETS = [
   './',
   'index.html',
@@ -10,6 +10,8 @@ const ASSETS = [
   'js/game.js',
   'js/features.js',
   'js/dress.js',
+  'js/atelier.js',
+  'js/tells.js',
   'js/level.js',
   'js/sim.js',
   'js/pose.js',
