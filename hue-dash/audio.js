@@ -31,9 +31,11 @@ export class Audio {
     this.apply();
   }
   unlock() {
-    this.init(); const c = this.ctx; if (!c) return;
-    if (c.state !== 'running') c.resume();
-    const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0);
+    try {
+      this.init(); const c = this.ctx; if (!c) return;
+      if (c.state !== 'running') { const p = c.resume(); if (p && p.catch) p.catch(() => {}); }
+      const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0);
+    } catch (e) { /* some browsers refuse an audio device; the game still plays silently */ }
   }
   impulse(sec) { const c = this.ctx, n = c.sampleRate * sec, b = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); } return b; }
   gains() { return { music: this.musicOn ? this.music : 0, sfx: this.sfxOn ? this.sfx : 0 }; }

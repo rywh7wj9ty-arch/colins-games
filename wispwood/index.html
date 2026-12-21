@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wispwood">
+<meta name="theme-color" content="#2a2158">
+<title>Wispwood</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div class="pill" id="hp"></div>
+  <div class="pill">Light <b id="light">0</b></div>
+  <div class="pill" id="secName">Root Ledge</div>
+  <button id="pauseBtn" aria-label="Pause">II</button>
+</div>
+<div id="toast"></div>
+<div id="cine"><b id="cineName"></b><p id="cineLine"></p></div>
+<div id="touch">
+  <div id="stickzone"></div>
+  <div id="stickbase"><div id="knob"></div></div>
+  <button class="tb" id="bDash" data-k="dash">Dash</button>
+  <button class="tb" id="bAtk" data-k="atk">Attack</button>
+  <button class="tb" id="bLaunch" data-k="launch">Launch</button>
+  <button class="tb big" id="bJump" data-k="jump">Jump</button>
+</div>
+<div id="title" class="panel on">
+  <div class="logo">WISPWOOD</div>
+  <p class="sub">The Heartwood</p>
+  <p class="ver">v1.0</p>
+  <button id="bPlay">Begin</button>
+  <button class="bSettings">Settings</button>
+  <button class="bStats">Stats</button>
+  <p class="hint">Stick or arrows · Space jump · Shift dash · J attack · K launch</p>
+</div>
+<div id="pause" class="panel">
+  <h2>Paused</h2>
+  <button id="bResume">Resume</button>
+  <button id="bWell">Back to last well</button>
+  <button class="bSettings">Settings</button>
+  <button class="bStats">Stats</button>
+  <button id="bTitle">Quit to title</button>
+</div>
+<div id="settings" class="panel">
+  <h2>Settings</h2>
+  <label>Music <input type="range" id="sMusic" min="0" max="1" step="0.05"></label>
+  <label>SFX <input type="range" id="sSfx" min="0" max="1" step="0.05"></label>
+  <label>Brightness <input type="range" id="sBright" min="0.7" max="1.4" step="0.05"></label>
+  <h3>Older versions</h3>
+  <p class="dim" id="older">No older versions yet.</p>
+  <button class="back">Back</button>
+</div>
+<div id="stats" class="panel">
+  <h2>Stats</h2>
+  <div id="statsBody"></div>
+  <button class="back">Back</button>
+</div>
+<div id="results" class="panel">
+  <h2>The Heartwood shines</h2>
+  <div id="resBody"></div>
+  <button id="bAgain">Play again</button>
+  <button class="bStats">Stats</button>
+  <button id="bResTitle">Title</button>
+</div>
+<div id="a2hs"><b>Play full screen</b><br>Tap Share, then <b>Add to Home Screen</b>, and open Wispwood from your Home Screen.<button id="a2hsX">OK</button></div>
+<div id="rot">Turn your phone sideways to play</div>
+<script src="js/level.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
