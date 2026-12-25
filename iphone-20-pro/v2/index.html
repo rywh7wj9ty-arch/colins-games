@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#eef0f2">
+<title>iPhone 20 Pro · 3D concept v2</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#eef0f2;--panel:rgba(255,255,255,.72);--line:rgba(0,0,0,.09);--tx:#111214;--mut:#62656c;--acc:#1f5b43;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+body.dark{--bg:#0b0d0c;--panel:rgba(26,30,28,.74);--line:rgba(255,255,255,.12);--tx:#f2f3f2;--mut:#9da5a0;--acc:#7fd1a8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:fixed;top:calc(var(--safe-t) + 10px);left:14px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px;z-index:4}
+#title{pointer-events:auto}
+#title h1{margin:0;font-size:21px;font-weight:700;letter-spacing:-.4px}
+#title p{margin:2px 0 0;font-size:11.5px;color:var(--mut);max-width:250px;line-height:1.3}
+#title a{color:var(--acc);font-weight:600;text-decoration:none}
+.chips{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.chip{pointer-events:auto;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--tx);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap}
+#panel{position:fixed;left:0;right:0;bottom:0;padding:6px 10px calc(var(--safe-b) + 10px);background:linear-gradient(to top,var(--bg) 62%,rgba(0,0,0,0));pointer-events:none;z-index:4}
+#panel>*{pointer-events:auto}
+.row{display:flex;gap:6px;overflow-x:auto;padding:3px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.row::-webkit-scrollbar{display:none}
+button.b{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--tx);border-radius:12px;padding:8px 11px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .15s,transform .1s}
+button.b:active{transform:scale(.96)}
+button.b.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+body.dark button.b.on{color:#08140e}
+.lbl{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;padding:2px 4px 0;font-weight:700}
+.sw{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);color:var(--tx);border-radius:999px;padding:5px 11px 5px 5px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer}
+.sw i{width:22px;height:22px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.2);box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),inset 0 3px 5px rgba(255,255,255,.45)}
+.sw.on{outline:2px solid var(--acc);outline-offset:1px}
+#explodeRow{display:none;align-items:center;gap:10px;padding:2px 4px}
+#explodeRow input{flex:1;accent-color:var(--acc)}
+#info{position:fixed;left:12px;right:12px;bottom:calc(var(--safe-b) + 170px);display:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-size:13.5px;line-height:1.4;z-index:6;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+#info b{display:block;font-size:15px;margin-bottom:3px;padding-right:20px}
+#info em{display:inline-block;font-style:normal;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:2px 7px;border-radius:6px;margin-bottom:5px}
+#info em.r{background:#fff1d6;color:#8a5a00} #info em.s{background:#dff3e8;color:#1f5b43}
+#info button{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--mut);font-size:22px;cursor:pointer}
+.hot{position:fixed;left:0;top:0;pointer-events:auto;display:none;align-items:center;cursor:pointer;z-index:3;will-change:transform}
+.hot .dot{width:16px;height:16px;border-radius:50%;background:rgba(31,91,67,.95);border:2px solid #fff;box-shadow:0 0 0 4px rgba(31,91,67,.25),0 2px 6px rgba(0,0,0,.35);animation:pl 2.4s infinite}
+.hot.r .dot{background:#e09a1a;box-shadow:0 0 0 4px rgba(224,154,26,.28),0 2px 6px rgba(0,0,0,.35)}
+@keyframes pl{50%{box-shadow:0 0 0 8px rgba(31,91,67,.0),0 2px 6px rgba(0,0,0,.35)}}
+.hot .tag{margin-left:6px;background:var(--panel);border:1px solid var(--line);padding:3px 8px;border-radius:8px;font-size:11.5px;font-weight:600;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hot.left{flex-direction:row-reverse}.hot.left .tag{margin-left:0;margin-right:6px}
+.sheetwrap{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:11;align-items:flex-end;justify-content:center}
+.sheetwrap.on{display:flex}
+.sheet{background:var(--bg);border:1px solid var(--line);border-radius:22px 22px 0 0;max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:18px 18px calc(var(--safe-b) + 18px);font-size:14px;line-height:1.45}
+.sheet h2{margin:0 0 8px;font-size:19px}
+.sheet h3{margin:16px 0 6px;font-size:13px;color:var(--acc);text-transform:uppercase;letter-spacing:.6px}
+.sheet ul{margin:4px 0;padding-left:18px}
+.sheet .x{float:right}
+.spec{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 2px}
+.spec b{font-size:15px;display:block}.spec span{font-size:12.5px;color:var(--mut)}
+.spec i{font-style:normal;margin-left:auto;font-size:10px;font-weight:700;text-transform:uppercase;padding:3px 7px;border-radius:6px;background:#fff1d6;color:#8a5a00;white-space:nowrap}
+.spec i.s{background:#dff3e8;color:#1f5b43}
+#compare{position:fixed;inset:0;background:var(--bg);display:none;z-index:10;flex-direction:column;padding:calc(var(--safe-t) + 10px) 10px calc(var(--safe-b) + 10px)}
+#compare.on{display:flex}
+#compare .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+#compare .hd b{font-size:16px}
+#cmpgrid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:0}
+.cmp{position:relative;border-radius:14px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;min-height:0;border:1px solid var(--line)}
+.cmp img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.cmp span{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.66);color:#fff;font-size:11px;padding:3px 8px;border-radius:6px;font-weight:600}
+@media (max-width:700px) and (orientation:portrait){#cmpgrid{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:var(--bg);z-index:20;transition:opacity .6s}
+#load.hide{opacity:0;pointer-events:none}
+.spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(0,0,0,.1);border-top-color:#1f5b43;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--safe-t) + 78px);background:var(--panel);border:1px solid var(--line);padding:7px 12px;border-radius:10px;font-size:12.5px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:7;backdrop-filter:blur(10px)}
+@media (min-width:900px){
+ #panel{left:auto;right:18px;bottom:18px;width:370px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:10px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 40px rgba(0,0,0,.08)}
+ .row{flex-wrap:wrap;overflow:visible}
+ #info{left:auto;right:18px;width:370px;bottom:auto;top:90px}
+ #title h1{font-size:28px}
+ #title p{max-width:340px;font-size:12.5px}
+ #top{right:18px;left:22px}
+}
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="top">
+  <div id="title"><h1>iPhone 20 Pro</h1><p>Unofficial 3D concept based on rumours and fan renders. Not an Apple product. <a href="../v1/">Previous version</a></p></div>
+  <div class="chips"><button class="chip" id="btnSpecs">Rumoured specs</button><button class="chip" id="btnNotes">About</button></div>
+</div>
+<div id="panel">
+  <div class="lbl">Views</div>
+  <div class="row" id="views">
+    <button class="b" data-view="hero">Hero</button>
+    <button class="b" data-view="front">Front</button>
+    <button class="b" data-view="back">Back</button>
+    <button class="b" data-view="side">Side</button>
+    <button class="b" data-view="top">Top</button>
+    <button class="b" data-view="bottom">Bottom</button>
+    <button class="b" data-view="plateau">Camera close-up</button>
+    <button class="b" data-view="duo">As render</button>
+  </div>
+  <div class="lbl">Finish</div>
+  <div class="row" id="swatches"></div>
+  <div class="row" id="tools">
+    <button class="b" id="tRotate">Turntable</button>
+    <button class="b" id="tExplode">Exploded</button>
+    <button class="b on" id="tLabels">Hotspots</button>
+    <button class="b" id="tScreen">Screen: lock</button>
+    <button class="b" id="tCompare">Compare with renders</button>
+    <button class="b" id="tLight">Studio: light</button>
+  </div>
+  <div id="explodeRow"><span class="lbl">Explode</span><input type="range" id="explodeSlider" min="0" max="100" value="100"></div>
+</div>
+<div id="info"><button aria-label="Close">×</button><em></em><b></b><span></span></div>
+<div id="compare">
+  <div class="hd"><b>Compare with the renders</b><button class="chip" id="cmpClose">Done</button></div>
+  <div class="row" id="cmpTabs"></div>
+  <div id="cmpgrid"><div class="cmp"><span>Concept render</span><img id="cmpRefImg" alt="Concept render"></div><div class="cmp"><span>This 3D model</span><img id="cmpModelImg" alt="3D model snapshot"></div></div>
+</div>
+<div class="sheetwrap" id="specs"><div class="sheet">
+  <button class="chip x" data-close>Close</button>
+  <h2>Rumoured specs</h2>
+  <p style="margin:0 0 6px;color:var(--mut);font-size:13px">From the concept renders this model follows. None of this is confirmed by Apple.</p>
+  <h3>Rumoured so far (design)</h3>
+  <div class="spec"><div><b>Curved screen</b><span>Curves on all four edges</span></div><i class="s">Design rumour</i></div>
+  <div class="spec"><div><b>Curved glass back</b><span>Curves into the metal frame</span></div><i class="s">Design rumour</i></div>
+  <div class="spec"><div><b>Thinner bezels</b><span>Nearly invisible borders</span></div><i class="s">Design rumour</i></div>
+  <div class="spec"><div><b>Fall 2027</b><span>20th-anniversary iPhone</span></div><i class="s">Timing rumour</i></div>
+  <h3>Less certain rumours</h3>
+  <div class="spec"><div><b>6,000 mAh battery</b><span>Shown in the exploded view</span></div><i>Less certain</i></div>
+  <div class="spec"><div><b>New 17nm camera tech</b><span>New image-sensor process</span></div><i>Less certain</i></div>
+  <div class="spec"><div><b>Ceramic parts</b><span>Ceramic used in the body</span></div><i>Less certain</i></div>
+  <div class="spec"><div><b>Titanium frame</b><span>Polished green metal band</span></div><i>Less certain</i></div>
+  <div class="spec"><div><b>New Ceramic Shield</b><span>Tougher curved front glass</span></div><i>Less certain</i></div>
+  <div class="spec"><div><b>A21 Pro chip</b><span>Shown on the logic board when exploded</span></div><i>Less certain</i></div>
+</div></div>
+<div class="sheetwrap" id="notes"><div class="sheet">
+  <button class="chip x" data-close>Close</button>
+  <h2>About this model</h2>
+  <p>This is an <b>unofficial concept based on rumours</b>. No “iPhone 20” exists yet. Apple’s 20th-anniversary iPhone is rumoured for autumn 2027, and the name is speculation. This version follows three “iPhone 20 Pro: what the rumors say so far” concept renders.</p>
+  <h3>Taken from the renders</h3>
+  <ul>
+    <li>Deep alpine-green finish: frosted green glass back with a darker green Apple logo, polished green metal frame.</li>
+    <li>A large, nearly square camera plateau across the top of the back. It blends into the glass with a soft fillet and is darker and glossier than the back.</li>
+    <li>Three big lenses in a triangle (top-left, middle-right, bottom-left), with the flash at top right, a mic dot below it and LiDAR further down.</li>
+    <li>Glass that curves into the frame on every edge, front and back. Near-invisible bezels and a Dynamic Island.</li>
+    <li>The lock screen: “Saturday, January 9”, 9:41, three widgets, torch and camera buttons, and green layered-wave wallpaper.</li>
+    <li>A tall, slim body (about 2.4 times taller than it is wide in the renders).</li>
+  </ul>
+  <h3>Guessed or filled in</h3>
+  <ul>
+    <li>Size about 160 × 66 × 8.2 mm, with the plateau adding about 1.9 mm. The renders give no scale.</li>
+    <li>Button layout follows current iPhones: Action and volume on the left, side button and Camera Control on the right. The bottom (USB-C, speaker grilles) is not shown in the renders.</li>
+    <li>Other finishes are invented for fun. Alpine Green matches the renders.</li>
+    <li>Internals in the exploded view (battery, logic board, camera modules) are simplified stand-ins.</li>
+  </ul>
+  <h3>Controls</h3>
+  <p>Drag to spin, pinch or scroll to zoom, two-finger drag to pan. Tap a dot to read about a part. Amber dots are less certain rumours.</p>
+</div></div>
+<div id="toast"></div>
+<div id="load"><div class="spin"></div><div style="font-size:13px;color:#777">Building the iPhone 20 Pro…</div></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

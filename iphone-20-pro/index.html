@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#eef0f2">
-<title>iPhone 20 Pro · 3D concept v2</title>
+<title>iPhone 20 Pro · 3D concept v3</title>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
@@ -79,6 +79,48 @@ body.dark button.b.on{color:#08140e}
  #title p{max-width:340px;font-size:12.5px}
  #top{right:18px;left:22px}
 }
+#tabs{display:flex;gap:4px;padding:3px;margin:0 2px 4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#tabs button{flex:1;border:0;background:none;color:var(--mut);font:600 12.5px/1 inherit;font-family:inherit;padding:8px 4px;border-radius:9px;cursor:pointer}
+#tabs button.on{background:var(--acc);color:#fff}
+body.dark #tabs button.on{color:#08140e}
+.pane{display:none}.pane.on{display:flex}
+#title .prev{font-size:11px;color:var(--mut);margin-top:3px}
+#title .prev a{margin-left:4px}
+#caption{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 22px);width:min(560px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px 12px;z-index:8;display:none;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 14px 40px rgba(0,0,0,.14)}
+#caption.on{display:block;animation:cap .5s ease}
+@keyframes cap{from{opacity:0;transform:translate(-50%,12px)}}
+#caption em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:#dff3e8;color:#1f5b43}
+#caption em.r{background:#fff1d6;color:#8a5a00}
+#caption h3{margin:6px 0 2px;font-size:20px;letter-spacing:-.3px}
+#caption p{margin:0;font-size:13.5px;color:var(--mut)}
+#caption .bar{display:flex;align-items:center;gap:8px;margin-top:10px}
+#caption .dots{display:flex;gap:4px;flex:1}
+#caption .dots i{height:3px;flex:1;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+#caption .dots i.done{background:var(--acc)}
+#caption .dots i.cur::after{content:"";position:absolute;inset:0;background:var(--acc);transform-origin:left;animation:prog var(--dur,4.6s) linear forwards}
+@keyframes prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+body.touring #panel,body.touring .hot,body.touring #top .chips{opacity:0;pointer-events:none!important}
+#panel{transition:opacity .4s}
+#cam{position:fixed;inset:0;background:#000;color:#fff;z-index:12;display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--safe-t) + 8px) 0 calc(var(--safe-b) + 10px)}
+#cam.on{display:flex}
+#cam .ctop{width:100%;display:flex;justify-content:space-between;align-items:center;padding:4px 16px 8px;font-size:12px;font-weight:600}
+#cam .ctop span{background:#ffd60a;color:#000;border-radius:5px;padding:2px 6px;font-weight:800;font-size:11px}
+#vfwrap{position:relative;width:100%;max-width:720px;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#vf{width:100%;max-height:100%;aspect-ratio:3/4;object-fit:contain;display:block;background:#111}
+@media (min-aspect-ratio:1/1){#vf{aspect-ratio:4/3;width:auto;height:100%}}
+#vfwrap .grid{position:absolute;pointer-events:none;inset:0;margin:auto;background:linear-gradient(to right,transparent 33.2%,rgba(255,255,255,.22) 33.3%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.22) 66.6%,transparent 66.8%),linear-gradient(to bottom,transparent 33.2%,rgba(255,255,255,.22) 33.3%,transparent 33.5%,transparent 66.5%,rgba(255,255,255,.22) 66.6%,transparent 66.8%)}
+#vflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+#lensName{font-size:12px;color:#ffd60a;font-weight:700;letter-spacing:.5px;margin:8px 0 4px;text-transform:uppercase}
+#zooms{display:flex;gap:6px;background:rgba(255,255,255,.08);border-radius:999px;padding:4px}
+#zooms button{border:0;background:rgba(0,0,0,.45);color:#fff;font:700 12px/1 inherit;font-family:inherit;width:42px;height:42px;border-radius:50%;cursor:pointer}
+#zooms button.on{color:#ffd60a;background:rgba(0,0,0,.75);transform:scale(1.08)}
+#cam .cbot{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:420px;padding:12px 28px 4px}
+#shutter{width:70px;height:70px;border-radius:50%;border:4px solid #fff;background:#fff;box-shadow:inset 0 0 0 3px #000;cursor:pointer}
+#shutter:active{transform:scale(.94)}
+#thumb{width:46px;height:46px;border-radius:9px;background:#222 center/cover;border:2px solid rgba(255,255,255,.6)}
+#camClose{width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer}
+#arLink{display:none}
+#arLink img{width:0;height:0;position:absolute}
 </style>
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
@@ -87,12 +129,12 @@ body.dark button.b.on{color:#08140e}
 <body>
 <canvas id="c"></canvas>
 <div id="top">
-  <div id="title"><h1>iPhone 20 Pro</h1><p>Unofficial 3D concept based on rumours and fan renders. Not an Apple product. <a href="./v1/">Previous version</a></p></div>
-  <div class="chips"><button class="chip" id="btnSpecs">Rumoured specs</button><button class="chip" id="btnNotes">About</button></div>
+  <div id="title"><h1>iPhone 20 Pro</h1><p>Unofficial 3D concept based on rumours and fan renders. Not an Apple product.</p><div class="prev">Previous versions:<a href="./v2/">v2</a><a href="./v1/">v1</a></div></div>
+  <div class="chips"><button class="chip" id="btnTour">▶ Keynote reveal</button><button class="chip" id="btnSpecs">Rumoured specs</button><button class="chip" id="btnNotes">About</button></div>
 </div>
 <div id="panel">
-  <div class="lbl">Views</div>
-  <div class="row" id="views">
+  <div id="tabs"><button data-tab="views" class="on">Views</button><button data-tab="finish">Finish</button><button data-tab="play">Play</button><button data-tab="tools">Tools</button></div>
+  <div class="row pane on" id="views">
     <button class="b" data-view="hero">Hero</button>
     <button class="b" data-view="front">Front</button>
     <button class="b" data-view="back">Back</button>
@@ -102,19 +144,36 @@ body.dark button.b.on{color:#08140e}
     <button class="b" data-view="plateau">Camera close-up</button>
     <button class="b" data-view="duo">As render</button>
   </div>
-  <div class="lbl">Finish</div>
-  <div class="row" id="swatches"></div>
-  <div class="row" id="tools">
-    <button class="b" id="tRotate">Turntable</button>
+  <div class="row pane" id="swatches"></div>
+  <div class="row pane" id="play">
+    <button class="b" id="pCamera">📷 Camera</button>
+    <button class="b" id="pTorch">🔦 Torch</button>
+    <button class="b" id="pDrop">Drop test</button>
+    <button class="b" id="pSpin">Spin on table</button>
+    <button class="b" id="pSize">Size compare</button>
+    <button class="b" id="pRotate">Turntable</button>
+    <button class="b" id="pTilt" style="display:none">Tilt to rotate</button>
+    <a class="b" id="arLink" rel="ar" href="iphone20pro.usdz"><img src="icon-192.png" alt="">View in AR</a>
+  </div>
+  <div class="row pane" id="tools">
     <button class="b" id="tExplode">Exploded</button>
     <button class="b on" id="tLabels">Hotspots</button>
     <button class="b" id="tScreen">Screen: lock</button>
     <button class="b" id="tCompare">Compare with renders</button>
     <button class="b" id="tLight">Studio: light</button>
+    <button class="b" id="tQuality">Quality: auto</button>
   </div>
   <div id="explodeRow"><span class="lbl">Explode</span><input type="range" id="explodeSlider" min="0" max="100" value="100"></div>
 </div>
 <div id="info"><button aria-label="Close">×</button><em></em><b></b><span></span></div>
+<div id="caption"><em></em><h3></h3><p></p><div class="bar"><div class="dots"></div><button class="chip" id="tourStop">Stop</button></div></div>
+<div id="cam">
+  <div class="ctop"><b>⚡︎ Auto</b><span id="camLive">48 MP</span><b>HDR</b></div>
+  <div id="vfwrap"><canvas id="vf" width="1200" height="1600"></canvas><div class="grid"></div><div id="vflash"></div></div>
+  <div id="lensName">Main · 1×</div>
+  <div id="zooms"><button data-z="0.5">.5</button><button data-z="1" class="on">1×</button><button data-z="2">2</button><button data-z="5">5</button><button data-z="10">10</button></div>
+  <div class="cbot"><div id="thumb"></div><button id="shutter" aria-label="Take photo"></button><button id="camClose" aria-label="Close camera">×</button></div>
+</div>
 <div id="compare">
   <div class="hd"><b>Compare with the renders</b><button class="chip" id="cmpClose">Done</button></div>
   <div class="row" id="cmpTabs"></div>
@@ -133,32 +192,39 @@ body.dark button.b.on{color:#08140e}
   <div class="spec"><div><b>6,000 mAh battery</b><span>Shown in the exploded view</span></div><i>Less certain</i></div>
   <div class="spec"><div><b>New 17nm camera tech</b><span>New image-sensor process</span></div><i>Less certain</i></div>
   <div class="spec"><div><b>Ceramic parts</b><span>Ceramic used in the body</span></div><i>Less certain</i></div>
-  <div class="spec"><div><b>Titanium frame</b><span>Polished green metal band</span></div><i>Less certain</i></div>
+  <div class="spec"><div><b>Titanium frame</b><span>Brushed green metal band</span></div><i>Less certain</i></div>
   <div class="spec"><div><b>New Ceramic Shield</b><span>Tougher curved front glass</span></div><i>Less certain</i></div>
   <div class="spec"><div><b>A21 Pro chip</b><span>Shown on the logic board when exploded</span></div><i>Less certain</i></div>
 </div></div>
 <div class="sheetwrap" id="notes"><div class="sheet">
   <button class="chip x" data-close>Close</button>
-  <h2>About this model</h2>
-  <p>This is an <b>unofficial concept based on rumours</b>. No “iPhone 20” exists yet. Apple’s 20th-anniversary iPhone is rumoured for autumn 2027, and the name is speculation. This version follows three “iPhone 20 Pro: what the rumors say so far” concept renders.</p>
+  <h2>About this model (v3)</h2>
+  <p>This is an <b>unofficial concept based on rumours</b>. No “iPhone 20” exists yet. Apple’s 20th-anniversary iPhone is rumoured for autumn 2027, and the name is speculation. It follows three “iPhone 20 Pro: what the rumors say so far” concept renders. Tap <b>Compare with renders</b> to see them side by side.</p>
+  <h3>Try this</h3>
+  <ul>
+    <li><b>Lock screen:</b> swipe up from the bottom of the screen to unlock. Swipe down near the top to lock again. Tap the Dynamic Island, the torch button or the camera button.</li>
+    <li><b>Camera:</b> tap any lens (or Play › Camera) for a pretend viewfinder with zoom levels.</li>
+    <li><b>Torch:</b> tap the flash on the back, or Play › Torch.</li>
+    <li><b>Side button:</b> tap it to put the screen to sleep or wake it.</li>
+    <li><b>Play:</b> drop test, spin on the table, size compare, tilt to rotate (iPhone) and View in AR (iPhone).</li>
+  </ul>
   <h3>Taken from the renders</h3>
   <ul>
-    <li>Deep alpine-green finish: frosted green glass back with a darker green Apple logo, polished green metal frame.</li>
-    <li>A large, nearly square camera plateau across the top of the back. It blends into the glass with a soft fillet and is darker and glossier than the back.</li>
-    <li>Three big lenses in a triangle (top-left, middle-right, bottom-left), with the flash at top right, a mic dot below it and LiDAR further down.</li>
-    <li>Glass that curves into the frame on every edge, front and back. Near-invisible bezels and a Dynamic Island.</li>
-    <li>The lock screen: “Saturday, January 9”, 9:41, three widgets, torch and camera buttons, and green layered-wave wallpaper.</li>
-    <li>A tall, slim body (about 2.4 times taller than it is wide in the renders).</li>
+    <li>Deep alpine-green finish: frosted green glass back with a polished darker Apple logo, green metal frame.</li>
+    <li>A large, nearly square camera plateau across the top of the back that blends into the glass with a soft fillet.</li>
+    <li>Three big lenses in a triangle, the flash top right, a mic dot and LiDAR below.</li>
+    <li>Glass that curves into the frame on every edge, near-invisible bezels and a Dynamic Island.</li>
+    <li>A tall, slim body, about 2.4 times taller than it is wide.</li>
   </ul>
   <h3>Guessed or filled in</h3>
   <ul>
-    <li>Size about 160 × 66 × 8.2 mm, with the plateau adding about 1.9 mm. The renders give no scale.</li>
-    <li>Button layout follows current iPhones: Action and volume on the left, side button and Camera Control on the right. The bottom (USB-C, speaker grilles) is not shown in the renders.</li>
-    <li>Other finishes are invented for fun. Alpine Green matches the renders.</li>
-    <li>Internals in the exploded view (battery, logic board, camera modules) are simplified stand-ins.</li>
+    <li>Size about 160 × 66 × 8.2 mm (the renders give no scale). iPhone 17 Pro and 17 Pro Max outlines in Size compare use Apple’s published sizes.</li>
+    <li>Lens roles (main, ultra wide, telephoto) follow current Pro iPhones. Button layout, bottom edge, other finishes and internals are filled in.</li>
+    <li>The viewfinder scene is a drawing, not a real camera.</li>
   </ul>
   <h3>Controls</h3>
-  <p>Drag to spin, pinch or scroll to zoom, two-finger drag to pan. Tap a dot to read about a part. Amber dots are less certain rumours.</p>
+  <p>Drag to spin, pinch or scroll to zoom, two-finger drag to pan. Tap a dot to read about a part. Amber dots are less certain rumours. Quality adjusts itself to keep things smooth.</p>
+  <p style="font-size:12px;color:var(--mut)">Studio lighting: “Studio Small 09” HDRI by Poly Haven (CC0).</p>
 </div></div>
 <div id="toast"></div>
 <div id="load"><div class="spin"></div><div style="font-size:13px;color:#777">Building the iPhone 20 Pro…</div></div>
