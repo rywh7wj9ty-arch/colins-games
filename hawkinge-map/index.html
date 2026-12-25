@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=10, user-scalable=yes, viewport-fit=cover">
-<title>Explore the Countryside around Hawkinge – 4K map</title>
+<title>Explore the Countryside around Hawkinge – map v2</title>
 <meta name="theme-color" content="#2F6A1A">
 <style>
 :root{--g:#2F6A1A}
@@ -20,7 +20,7 @@ h1{font-size:15px;margin:0 8px 0 0;font-weight:700;letter-spacing:.3px}h1 b{colo
 #load{position:fixed;left:50%;top:60%;transform:translateX(-50%);font-size:13px;opacity:.8;z-index:4}
 </style></head><body>
 <header><h1><b>EXPLORE</b> THE COUNTRYSIDE AROUND HAWKINGE</h1>
-<div class="tabs"><button data-k="b" class="on">Redrawn 4K map</button><button data-k="a">Board photo (cleaned)</button><button data-k="m">Board map only</button></div></header>
+<div class="tabs"><a href="v1/" style="color:#9fd27a;font-size:13px;margin-right:6px">older v1</a><button data-k="b" class="on">Redrawn map v2</button><button data-k="a">Board photo (cleaned)</button><button data-k="m">Board map only</button></div></header>
 <div id="vp"><img id="im" alt="Map" draggable="false"></div>
 <div id="load">Loading map…</div>
 <div id="hint">Pinch or scroll to zoom · drag to move · double-tap to zoom in</div>
@@ -28,7 +28,7 @@ h1{font-size:15px;margin:0 8px 0 0;font-weight:700;letter-spacing:.3px}h1 b{colo
 <div class="dl" id="dl"></div>
 <script>
 const SETS={
- b:{src:'hawkinge-redrawn-3840.jpg',dl:[['Full-res PNG 6000px','hawkinge-redrawn-6000.png'],['PDF','hawkinge-redrawn.pdf'],['JPG 3840px','hawkinge-redrawn-3840.jpg']]},
+ b:{src:'v2/hawkinge-v2-3840.jpg',dl:[['Full-res PNG 6200px','v2/hawkinge-v2-6200.png'],['PDF','v2/hawkinge-v2.pdf'],['JPG 3840px','v2/hawkinge-v2-3840.jpg']]},
  a:{src:'board-panel-3840.jpg',dl:[['JPG 3840px','board-panel-3840.jpg']]},
  m:{src:'board-map-only-3840.jpg',dl:[['JPG 3840px','board-map-only-3840.jpg']]}};
 const vp=document.getElementById('vp'),im=document.getElementById('im');
