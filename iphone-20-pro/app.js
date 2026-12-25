@@ -514,6 +514,8 @@ beam.geometry.translate(0, -130, 0); beam.geometry.rotateX(-Math.PI / 2); // nar
 beam.name = 'beam'; beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), spotTarget.position.clone().normalize()); beam.visible = false; flashGroup.add(beam);
 const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.2, 'rgba(255,245,220,.6)'); gr.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
 glow.name = 'glow'; glow.scale.set(18, 18, 1); glow.position.z = 1.2; flashGroup.add(glow);
+const _bA = new THREE.Vector3(), _bP = new THREE.Vector3(), _bQ = new THREE.Quaternion();
+function beamFade() { beam.getWorldQuaternion(_bQ); _bA.set(0, 0, 1).applyQuaternion(_bQ); beam.getWorldPosition(_bP); const c = _bA.dot(_bP.sub(camera.position).negate().normalize()); return Math.max(0, Math.min(1, (0.75 - c) / 0.35)); }
 function setTorch(on) {
   torch.on = on; scr.torch = on; scr.dirty = true; $('pTorch').classList.toggle('on', on);
   if (on) { scr.kind = 'torch'; scr.islandTarget = 1; scr.islandUntil = performance.now() + 2200; }
@@ -1069,7 +1071,7 @@ function frame() {
   if (scr.dirty && now - lastScr > (tier === 0 ? 60 : 30)) { drawScreen(); lastScr = now; }
   // torch
   torch.k = ease(torch.k, torch.on ? 1 : 0, 10);
-  mFlash.emissiveIntensity = 0.18 + torch.k * 9; spot.intensity = torch.k * 9; beam.visible = torch.k > 0.01; beam.material.opacity = torch.k * (dark ? 0.16 : 0.08); glow.material.opacity = torch.k * 0.9;
+  mFlash.emissiveIntensity = 0.18 + torch.k * 9; spot.intensity = torch.k * 9; beam.visible = torch.k > 0.01; beam.material.opacity = torch.k * (dark ? 0.16 : 0.08) * beamFade(); glow.material.opacity = torch.k * 0.9;
   // contact shadows follow the phones
   phone.getWorldPosition(_fp);
   const upright = toy.mode !== 'spin' && toy.mode !== 'flat' && explodeT < 0.3;
