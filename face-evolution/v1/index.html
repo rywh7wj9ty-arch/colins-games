@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#07090c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Future Face · 500,000 years of human evolution</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="c"></canvas>
+<div id="vig"></div>
+<div id="labels"><div id="labA" class="hlab"></div><div id="labB" class="hlab"></div></div>
+
+<header id="top">
+  <div class="brand">
+    <h1>Future Face</h1>
+    <button id="specBadge" class="badge">Speculation · not a prediction ⓘ</button>
+  </div>
+  <nav id="modes">
+    <button data-mode="timeline" class="on">Timeline</button>
+    <button data-mode="compare">Compare</button>
+    <button data-mode="sandbox">Sandbox</button>
+    <button data-mode="quiz">Guess the era</button>
+    <button data-mode="match">Match it</button>
+    <button id="playBtn" class="play">▶ Time-lapse</button>
+  </nav>
+</header>
+
+<div id="side">
+  <div class="grp"><span class="gl">Scenario</span>
+    <div class="chips" id="scen">
+      <button data-s="natural" class="on">Natural trend</button>
+      <button data-s="space">Low gravity</button>
+      <button data-s="tech">Tech-driven</button>
+    </div>
+  </div>
+  <div class="grp"><span class="gl">View</span>
+    <div class="chips" id="views">
+      <button data-v="skin" class="on">Skin</button>
+      <button data-v="heat">Change map</button>
+      <button data-v="ghost">Ghost of today</button>
+    </div>
+  </div>
+  <div class="grp"><span class="gl">Camera</span>
+    <div class="chips" id="cams">
+      <button data-c="front">Front</button>
+      <button data-c="three" class="on">¾</button>
+      <button data-c="side">Profile</button>
+      <button data-c="spin">Spin</button>
+    </div>
+  </div>
+</div>
+
+<section id="panel">
+  <div id="era">
+    <div class="eraMain"><span id="eraYear">Today</span><span id="eraName"></span></div>
+    <button id="cardToggle" class="mini">Why? ▾</button>
+  </div>
+  <div id="sliderWrap">
+    <input id="time" type="range" min="0" max="1000" step="1" value="420" aria-label="Timeline">
+    <div id="ticks"></div>
+  </div>
+  <div id="card" class="card"></div>
+
+  <div id="sandbox" class="hide">
+    <div class="sbHead"><span>Shape your own human</span>
+      <div><button id="sbRand" class="mini">🎲 Random</button> <button id="sbFrom" class="mini">Copy timeline</button> <button id="sbReset" class="mini">Reset</button></div></div>
+    <div id="sbSliders"></div>
+  </div>
+
+  <div id="quiz" class="hide">
+    <div class="qHead"><span id="qProg">Round 1 / 8</span><span id="qScore">Score 0</span><span id="qBest"></span></div>
+    <div id="qText">Which era is this face from?</div>
+    <div id="qOpts"></div>
+    <div id="qFeed"></div>
+  </div>
+
+  <div id="match" class="hide">
+    <div class="qHead"><span id="mTitle">Match the target</span><span id="mScore">Similarity –</span></div>
+    <div id="mText">Left: a mystery face. Right: yours. Use the sliders to match it, then lock in.</div>
+    <div class="mBtns"><button id="mLock" class="cta">Lock in</button> <button id="mNew" class="mini">New target</button> <button id="mReveal" class="mini">Reveal era</button></div>
+    <div id="mSliders"></div>
+  </div>
+
+  <div id="compareCtl" class="hide">
+    <span class="gl">Left head</span>
+    <div class="chips" id="cmpA"></div>
+  </div>
+</section>
+
+<div id="caption"></div>
+<div id="loading"><div class="ring"></div><div id="loadTxt">Loading 3D head scan…</div></div>
+
+<div id="modal" class="hide"><div class="mbox">
+  <button id="modalX" class="x">✕</button>
+  <h2>How to read this</h2>
+  <div id="aboutBody"></div>
+  <h3>Key sources</h3>
+  <ol id="allSrc"></ol>
+</div></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
