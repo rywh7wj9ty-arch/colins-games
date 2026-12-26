@@ -335,6 +335,7 @@ timeEl.addEventListener('input', () => { stopPlay(); st.u = st.uT = +timeEl.valu
 
 document.querySelectorAll('#modes [data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 $('playBtn').onclick = () => st.playing ? stopPlay() : startPlay();
+$('playBtn2').onclick = () => st.playing ? stopPlay() : startPlay();
 document.querySelectorAll('#scen button').forEach(b => b.onclick = () => setScen(b.dataset.s));
 document.querySelectorAll('#views button').forEach(b => b.onclick = () => setView(b.dataset.v));
 document.querySelectorAll('#cams button').forEach(b => b.onclick = () => setCam(b.dataset.c));
@@ -357,7 +358,7 @@ function setMode(m) {
   document.querySelectorAll('#modes [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   const show = (id, on) => $(id).classList.toggle('hide', !on);
   const tl = m === 'timeline' || m === 'compare';
-  show('sliderWrap', tl); show('card', tl); show('cardToggle', tl);
+  show('sliderWrap', tl); show('card', tl); show('cardToggle', tl); show('playBtn2', m === 'timeline');
   show('sandbox', m === 'sandbox'); show('quiz', m === 'quiz'); show('match', m === 'match'); show('compareCtl', m === 'compare');
   $('scen').parentElement.classList.toggle('hide', !tl);
   if (m === 'quiz') startQuiz();
@@ -438,12 +439,12 @@ $('mLock').onclick = () => { const s = similarity(); const p = st.matchTarget; $
 function startPlay() {
   if (st.mode !== 'timeline') setMode('timeline');
   st.playing = true; st.playT = 0; st.u = st.uT = 0; st.lastAnchor = null;
-  controls.autoRotate = true; $('playBtn').classList.add('on'); $('playBtn').textContent = '■ Stop';
+  controls.autoRotate = true; $('playBtn').classList.add('on'); $('playBtn').textContent = '■ Stop'; $('playBtn2').textContent = '■ Stop';
   if (isPhone()) { st.card = false; renderCard(true); layout(); }
 }
 function stopPlay() {
   if (!st.playing) return; st.playing = false; controls.autoRotate = st.spin;
-  $('playBtn').classList.remove('on'); $('playBtn').textContent = '▶ Time-lapse'; $('caption').classList.remove('show');
+  $('playBtn').classList.remove('on'); $('playBtn').textContent = '▶ Time-lapse'; $('playBtn2').textContent = '▶ Play'; $('caption').classList.remove('show');
 }
 let capTimer;
 function caption(a) {
@@ -461,7 +462,8 @@ function area() {
   return { l: 190, r: p.left - 10, t: 100, b: h - 10, w, h };
 }
 function twoHeads() { return st.mode === 'compare' || st.mode === 'match'; }
-function spec() { return twoHeads() ? { H: 6.4, W: 14.6, ty: 1.35 } : { H: 9.2, W: 7.6, ty: 0.75 }; }
+const SEP = () => isPhone() ? 2.9 : 4.5;
+function spec() { return twoHeads() ? { H: 6.4, W: 2 * SEP() + 4.4, ty: 1.35 } : { H: 9.2, W: 7.6, ty: 0.75 }; }
 function frameDist() {
   const A = area(), aw = Math.max(120, A.r - A.l), ah = Math.max(120, A.b - A.t);
   const { H, W } = spec(), tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -532,7 +534,7 @@ function frame() {
   setInfl(meshA, st.curA); setInfl(meshB, st.curB); placeEyes(meshA, st.curA); placeEyes(meshB, st.curB);
 
   // positions
-  const xA = two ? 4.5 : 0, xB = -4.5;
+  const xA = two ? SEP() : 0, xB = -SEP();
   meshA.position.x += (xA - meshA.position.x) * Math.min(1, dt * 6);
   meshB.visible = two; meshB.position.x = xB;
   plinth.position.x = ring.position.x = meshA.position.x;

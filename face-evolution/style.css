@@ -105,3 +105,8 @@ h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.3px;background:linear
   .sl{grid-template-columns:96px 1fr 30px}
 }
 #ticks button.dot{font-size:0;width:8px;height:14px}
+
+.eraBtns{display:flex;gap:6px;flex-shrink:0}
+.play2{border-color:rgba(255,178,122,.6);color:#ffd2b0}
+@media (min-width:820px){.play2{display:none}}
+@media (max-width:819px){#modes button{padding:6px 10px;font-size:12.5px}}
