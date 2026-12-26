@@ -205,11 +205,17 @@ function buildPhone(M) {
   { const uv = scr.geometry.attributes.uv, pos = scr.geometry.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / SW + 0.5, pos.getY(i) / SH + 0.5); }
 
   // back glass
-  add(rrFlat(GW, GH, GR), mBack, { pos: [0, 0, -T / 2 - 0.03], rot: [0, Math.PI, 0], shadow: false, part: 'back' });
+  const backMesh = add(rrFlat(GW, GH, GR), mBack, { pos: [0, 0, -T / 2 - 0.2], rot: [0, Math.PI, 0], shadow: false, part: "back" });
   P.backLogo = backTexture(M, '#999');
   const logoMat = new THREE.MeshPhysicalMaterial({ map: P.backLogo.tex, transparent: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, roughness: 0.25, metalness: 0.1, clearcoat: 1, depthWrite: false });
   P.logoMat = logoMat;
-  add(new THREE.PlaneGeometry(GW, GH), logoMat, { pos: [0, 0, -T / 2 - 0.12], rot: [0, Math.PI, 0], shadow: false });
+  // logo is painted into the back-glass texture (no separate plane, which caused dotted depth artefacts)
+  {
+    const bg = rrFlat(GW, GH, GR);
+    const uv = bg.attributes.uv, pos = bg.attributes.position;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 - pos.getX(i) / GW, pos.getY(i) / GH + 0.5);
+    backMesh.geometry = bg;
+  }
 
   // buttons. Left side (looking at the front, -x): Action button, volume up, volume down. Right side: side button, Camera Control.
   const btn = (side, [fromTop, len], part, recessed = false) => {
@@ -299,8 +305,10 @@ function applyFinish(P, id) {
   P.mBand.color.setHex(F.frame).multiplyScalar(0.55);
   const dark = (F.back & 0xff) < 0x60;
   const col = dark ? 'rgba(255,255,255,.16)' : '#' + new THREE.Color(F.logo).getHexString();
-  const L = P.backLogo; L.ctx.clearRect(0, 0, L.canvas.width, L.canvas.height);
+  const L = P.backLogo; L.ctx.fillStyle = '#' + P.mBack.color.getHexString(); L.ctx.fillRect(0, 0, L.canvas.width, L.canvas.height);
   drawLogo(L.ctx, L.canvas.width / 2, L.canvas.height * 0.47, 17 * L.px, col); L.tex.needsUpdate = true;
+  if (P.mBack.map !== L.tex) { P.mBack.map = L.tex; P.mBack.needsUpdate = true; }
+  P.mBack.color.setHex(0xffffff);
 }
 applyFinish(pro, 'natural'); applyFinish(air, 'sky');
 
