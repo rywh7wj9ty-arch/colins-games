@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07080c">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>iPhone 16 Pro vs iPhone Air · 3D comparison</title>
+<meta name="description" content="Interactive 3D comparison of the iPhone 16 Pro and the iPhone Air, to scale, with specs from Apple.">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vig"></div>
+<header id="top">
+  <div id="title"><h1>iPhone 16 Pro <span>vs</span> iPhone Air</h1><p id="sub">3D comparison · true relative scale</p></div>
+  <div id="tbtns"><button id="bFlip" class="pill">Flip</button><button id="bSpin" class="pill">Spin</button><button id="bInfo" class="ic" aria-label="About, sources and controls">i</button></div>
+</header>
+<div id="labels"></div>
+<div id="banner" class="hide"></div>
+
+<nav id="modes" aria-label="Comparison modes">
+  <button data-m="side" class="on">Side by side</button>
+  <button data-m="overlay">Overlay</button>
+  <button data-m="edge">Edge-on</button>
+  <button data-m="coins">£1 coins</button>
+  <button data-m="hand">In hand</button>
+  <button data-m="quiz">Quiz</button>
+  <button data-m="specs">Specs</button>
+</nav>
+
+<div id="dock">
+  <div class="fin" data-p="pro"><span class="fn">16 Pro</span><div class="sw" id="swPro"></div></div>
+  <div class="opts" id="opts"></div>
+  <div class="fin" data-p="air"><span class="fn">Air</span><div class="sw" id="swAir"></div></div>
+</div>
+
+<div id="card" class="hide"><button class="x" aria-label="Close">&times;</button><div class="k"></div><h3></h3><div class="l"></div></div>
+
+<section id="quiz" class="panel hide" aria-live="polite">
+  <div class="qh"><span id="qProg"></span><span id="qScore"></span><button class="x" id="qClose" aria-label="Close quiz">&times;</button></div>
+  <h3 id="qText"></h3>
+  <div id="qOpts"></div>
+  <div id="qWhy" class="hide"></div>
+  <button id="qNext" class="pill acc hide">Next</button>
+</section>
+
+<section id="specs" class="panel hide">
+  <div class="qh"><b>Specs compared</b><button class="x" id="sClose" aria-label="Close specs">&times;</button></div>
+  <div id="specBody"></div>
+</section>
+
+<div id="modal" class="hide"><div class="box"><button class="x" aria-label="Close">&times;</button><div id="mbody"></div></div></div>
+<div id="toast"></div>
+<div id="loader"><div class="sp"></div><p>Polishing titanium&hellip;</p></div>
+<noscript>This 3D comparison needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
