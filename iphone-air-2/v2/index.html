@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#120d0a">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>iPhone Air 2 · 3D concept</title>
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vig"></div>
+<div id="top">
+  <div id="title"><h1>iPhone Air 2</h1><p>3D concept · from @dhaveedsc3's video</p></div>
+  <div id="tbtns"><button id="bFilm" class="pill acc">&#9654; Play film</button><button id="bInfo" class="ic" aria-label="About and credits">i</button></div>
+</div>
+<div id="cap"><div class="k"></div><div class="t"></div><div class="l"></div></div>
+<div id="tags"></div>
+<div id="sheet">
+  <div class="row" id="views">
+    <button data-v="hero" class="on">Hero</button><button data-v="front">Front</button><button data-v="back">Back</button><button data-v="side">Side</button><button data-v="plateau">Cameras</button><button data-v="buttons">Buttons</button><button data-v="exploded">Exploded</button>
+  </div>
+  <div class="row2">
+    <div id="sw"></div>
+    <label class="ex"><span>Explode</span><input type="range" id="ex" min="0" max="1" step="0.01" value="0"></label>
+  </div>
+  <div class="row" id="modes">
+    <button id="bGame">&#129513; Build it</button><button id="bCoin">&#129689; &pound;1 coins</button><button id="bSpecs">Specs</button><button id="bScreen">Screen</button><button id="bSpin">Spin</button>
+  </div>
+</div>
+<div id="card" class="hide"><button class="x" aria-label="Close">&times;</button><div class="k"></div><h3></h3><div class="l"></div></div>
+<div id="game" class="hide"><div class="g1"><span id="gStep"></span><button id="gQuit">Quit</button></div><div class="g2">Tap: <b id="gNext"></b></div><div class="g3"><span id="gTime">0.0 s</span> · <span id="gMiss">0 misses</span> · <span id="gBest"></span></div></div>
+<div id="modal" class="hide"><div class="box"><button class="x" aria-label="Close">&times;</button><div id="mbody"></div></div></div>
+<div id="toast"></div>
+<div id="loader"><div class="sp"></div><p>Machining titanium&hellip;</p></div>
+<noscript>This 3D model needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
