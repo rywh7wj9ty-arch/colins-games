@@ -29,7 +29,7 @@ var GAMES=[
  {id:'spindle-isle',name:'Spindle Isle',tagline:'v1.2 · Turn a floating golden-hour isle. Tilt it, and Pip rolls to the flower.',url:'https://rywh7wj9ty-arch.github.io/colins-games/spindle-isle/',accent:'#ffc85a'},
  {id:'lanternlings',name:'Lanternlings',tagline:'v1.0 · Two lantern sprites, one glowing thread. Swing, swap and wake the Great Moth.',url:'https://rywh7wj9ty-arch.github.io/colins-games/lanternlings/',accent:'#ffd36a'},
  {id:'wispwood',name:'Wispwood',tagline:'v1.0 · A small forest light. Leap, launch and glide through the Heartwood.',url:'https://rywh7wj9ty-arch.github.io/colins-games/wispwood/',accent:'#b7a6ff'},
- {id:'puffland',name:'Puffland',tagline:'v1.0 · A glossy toy meadow. Bounce, puff and ring the Sun Bell.',url:'https://rywh7wj9ty-arch.github.io/colins-games/puffland/',accent:'#7fd4ff'},
+ {id:'puffland',name:'Puffland',tagline:'v1.1 · A glossy toy meadow. Bounce, puff and ring the Sun Bell.',url:'https://rywh7wj9ty-arch.github.io/colins-games/puffland/',accent:'#7fd4ff'},
 ];
 (function(){
  var root=document.getElementById('games');

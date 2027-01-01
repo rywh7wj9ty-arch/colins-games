@@ -1,11 +1,11 @@
-// Puffland level: Dewdrop Meadow. Original layout, y-up tile grid.
+// Puffland v1.1 level: Dewdrop Meadow, one taught course.
 export const TILE = {
   EMPTY: 0, GROUND: 1, BRICK: 2, GIFT: 3, USED: 4, BLOOM: 5,
   CAVE: 6, CLOUD: 7, SLOPE_R: 8, SLOPE_L: 9, SPIKE: 10,
 };
 
-export const W = 328;
-export const H = 16;
+export const W = 448;
+export const H = 18;
 
 export function buildLevel() {
   const t = new Uint8Array(W * H);
@@ -19,13 +19,16 @@ export function buildLevel() {
     gems: [], enemies: [], gifts: [], pearls: [], blooms: [],
     movers: [], spins: [], checkpoints: [], deco: [],
     start: { x: 3.2, y: 3 },
-    goal: { x: 316.4, y: 3, h: 8.2 },
+    goal: { x: 432.2, y: 6, h: 8.2 },
     sections: [
-      { id: 'meadow', x0: 0, x1: 92, name: 'Dewdrop Meadow' },
-      { id: 'grove', x0: 92, x1: 154, name: 'Bounce Grove' },
-      { id: 'grotto', x0: 154, x1: 214, name: 'Gleam Grotto' },
-      { id: 'sky', x0: 214, x1: 300, name: 'Puffsky Rise' },
-      { id: 'goal', x0: 300, x1: 328, name: 'Sun Bell Hill' },
+      { id: 'intro', x0: 0, x1: 48, name: 'Dewdrop Meadow' },
+      { id: 'stomp', x0: 48, x1: 78, name: 'Bounce Path' },
+      { id: 'shaft', x0: 78, x1: 104, name: 'Echo Shaft' },
+      { id: 'pound', x0: 104, x1: 138, name: 'Crumb Cellar' },
+      { id: 'float', x0: 138, x1: 180, name: 'Balloon Rise' },
+      { id: 'grotto', x0: 180, x1: 268, name: 'Gleam Grotto' },
+      { id: 'finale', x0: 268, x1: 400, name: 'Skyferry Run' },
+      { id: 'goal', x0: 400, x1: 448, name: 'Sun Bell Hill' },
     ],
   };
 
@@ -33,7 +36,7 @@ export function buildLevel() {
   const gemArc = (x0, n, y, h) => {
     for (let i = 0; i < n; i++) {
       const k = n === 1 ? 0.5 : i / (n - 1);
-      gem(x0 + i, y + Math.sin(k * Math.PI) * h);
+      gem(x0 + i * 0.9, y + Math.sin(k * Math.PI) * h);
     }
   };
   const gift = (x, y, content) => { set(x, y, TILE.GIFT); L.gifts.push({ x, y, content, used: false, bump: 0 }); };
@@ -42,156 +45,149 @@ export function buildLevel() {
   const enemy = (type, x, y, extra = {}) => L.enemies.push({ type, x, y, ...extra });
   const pearl = (x, y, id) => L.pearls.push({ x, y, id, got: false });
   const mover = (x, y, w, axis, amp, spd, phase = 0) => L.movers.push({ x, y, w, h: 0.42, axis, amp, spd, phase, ox: x, oy: y });
-  const spin = (x, y, len, spd) => L.spins.push({ x, y, len, spd, ang: 0 });
 
-  // ----- Opening meadow -----
-  ground(0, 30, 3);
-  gemArc(6, 5, 4.4, 1.1);
-  gift(11, 6, 'gem'); gift(13, 6, 'balloon'); gift(15, 6, 'gem');
-  brick(18, 6); brick(19, 6); brick(20, 6);
-  enemy('wobblin', 22.5, 3);
-  bloom(26, 3);
-  gem(26.5, 5.4); gem(27.5, 6.2);
+  // 1. Safe intro
+  ground(0, 40, 3);
+  gemArc(6, 5, 4.5, 1.0);
+  gift(12, 6, 'gem'); gift(14, 6, 'gem'); gift(16, 6, 'gem');
+  decoSafe(L);
 
-  // gentle hill
-  ground(30, 34, 3);
-  set(34, 3, TILE.SLOPE_R); fill(34, 35, 0, 3, TILE.GROUND);
-  ground(35, 42, 4);
-  set(42, 3, TILE.SLOPE_L); fill(42, 43, 0, 3, TILE.GROUND);
-  ground(43, 56, 3);
-  enemy('wobblin', 36.6, 4);
-  enemy('shellbug', 48.4, 3);
-  gemArc(44, 4, 5.1, 0.8);
-  gift(51, 6, 'gem');
-  // hidden pearl 1: bounce bloom up to a high puff
-  bloom(53, 3);
-  fill(54, 58, 8, 9, TILE.CLOUD);
-  pearl(56, 9.6, 0);
-  gem(55.2, 10.4); gem(56.8, 10.4);
+  // 2. First enemy, then a stomp chain
+  ground(40, 74, 3);
+  enemy('wobblin', 46.5, 3);
+  gem(50, 4.6);
+  enemy('wobblin', 54.2, 3);
+  enemy('wobblin', 56.4, 3);
+  enemy('wobblin', 58.6, 3);
+  gemArc(54, 4, 5.4, 1.1);
+  enemy('shellbug', 66.5, 3);
+  L.checkpoints.push({ x: 71.5, y: 3, id: 0 });
 
-  // first gap with a helper cloud
-  ground(56, 60, 3);
-  fill(61, 64, 4, 5, TILE.CLOUD);
-  gem(62.5, 6.1);
-  ground(65, 92, 3);
-  enemy('wobblin', 68.4, 3);
-  enemy('snapblossom', 74.5, 3);
-  gift(78, 6, 'gem'); brick(79, 6); gift(80, 6, 'gem');
-  L.checkpoints.push({ x: 84.5, y: 3, id: 0 });
-  enemy('petalmoth', 88.2, 6.4, { amp: 1.1, spd: 1.4 });
-  gemArc(86, 5, 4.6, 1.2);
+  // 3. Wall-jump shaft. Floor stays so a miss is recoverable, shaft is the taught route.
+  ground(74, 104, 3);
+  fill(80, 81, 5, 11, TILE.GROUND);
+  fill(85, 86, 3, 10, TILE.GROUND);
+  gem(83, 6.2); gem(83, 8.2); gem(83, 9.6);
+  fill(86, 96, 10, 11, TILE.GROUND);
+  gemArc(88, 5, 11.6, 0.6);
+  pearl(91, 12.3, 0);
+  // drop back to the path
+  fill(96, 100, 8, 9, TILE.GROUND);
+  fill(100, 104, 5, 6, TILE.GROUND);
 
-  // ----- Bounce Grove -----
-  ground(92, 104, 3);
-  bloom(96, 3); bloom(99, 3);
-  gem(96.5, 6.2); gem(99.5, 6.4);
-  enemy('shellbug', 102.2, 3);
+  // 4. Ground-pound secret
+  ground(104, 138, 3);
+  for (let x = 112; x <= 116; x++) { set(x, 2, TILE.BRICK); set(x, 1, TILE.EMPTY); set(x, 0, TILE.CAVE); }
+  fill(111, 118, 0, 1, TILE.CAVE);
+  pearl(114.5, 1.7, 1);
+  gem(113.2, 1.8); gem(116.2, 1.8);
+  fill(117, 121, 1, 3, TILE.GROUND);
+  enemy('snapblossom', 128.5, 3);
+  L.checkpoints.push({ x: 134.5, y: 3, id: 1 });
 
-  // brook: floating islands
-  fill(105, 110, 3, 4, TILE.CLOUD);
-  fill(111, 115, 4, 5, TILE.CLOUD);
-  fill(116, 122, 3, 4, TILE.CLOUD);
-  gem(107.5, 5.2); gem(112.5, 7.2); gem(118, 5.2);
-  enemy('petalmoth', 113, 8.1, { amp: 0.8, spd: 1.7 });
-  ground(122, 154, 3);
-  mover(124, 4.2, 2.4, 'x', 2.2, 0.7);
-  gem(126.2, 5.6);
-  enemy('wobblin', 132.4, 3);
-  enemy('snapblossom', 138.5, 3);
-  brick(141, 6); brick(142, 6); gift(143, 6, 'balloon'); brick(144, 6);
-  L.checkpoints.push({ x: 148.5, y: 3, id: 1 });
-  gemArc(149, 4, 4.5, 0.9);
+  // 5. Power-up and floating route
+  ground(138, 186, 3);
+  gift(144, 6, 'balloon');
+  fill(152, 160, 4, 5, TILE.CLOUD);
+  fill(160, 168, 5, 6, TILE.CLOUD);
+  fill(168, 176, 4, 5, TILE.CLOUD);
+  fill(176, 186, 5, 6, TILE.CLOUD);
+  gem(156.5, 6.2); gem(164.5, 8.2); gem(173, 7.2);
+  enemy('petalmoth', 165, 9.2, { amp: 0.7, spd: 1.3 });
+  bloom(141, 3);
 
-  // ----- Gleam Grotto (bright crystal cave) -----
-  ground(154, 214, 3, TILE.CAVE);
-  fill(154, 214, 13, 16, TILE.CAVE);
-  // entrance arch
-  fill(154, 157, 8, 13, TILE.CAVE);
-  fill(160, 164, 7, 8, TILE.CAVE);
-  gem(162, 9.1);
-  enemy('wobblin', 166.4, 3);
-  set(170, 3, TILE.SPIKE); set(171, 3, TILE.SPIKE);
-  fill(173, 177, 5, 6, TILE.CAVE);
-  gem(175, 7.1);
-  mover(179, 4.4, 2.2, 'y', 1.6, 0.9);
-  enemy('shellbug', 186.2, 3);
-  set(190, 3, TILE.SPIKE);
-  fill(192, 196, 6, 7, TILE.CAVE);
-  // hidden pearl 2 in a high grotto nook
-  fill(197, 201, 9, 10, TILE.CAVE);
-  pearl(199, 10.6, 1);
-  bloom(196, 3);
-  enemy('petalmoth', 204, 7.2, { amp: 1.0, spd: 1.5 });
-  gift(207, 6, 'gem');
-  L.checkpoints.push({ x: 210.5, y: 3, id: 2 });
-  gemArc(208, 4, 4.6, 0.8);
+  // 6. Enclosed cave. Ceiling sits inside the camera so no sky leaks through.
+  ground(180, 268, 3, TILE.CAVE);
+  fill(180, 268, 11, 15, TILE.CAVE);
+  fill(186, 189, 8, 11, TILE.CAVE);
+  fill(264, 268, 8, 11, TILE.CAVE);
+  fill(196, 200, 3, 6, TILE.CAVE);
+  gem(198, 7.1);
+  enemy('wobblin', 206.5, 3);
+  set(214, 3, TILE.SPIKE);
+  fill(218, 223, 5, 6, TILE.CAVE);
+  gem(220.5, 7.2);
+  mover(228, 4.6, 2.4, 'y', 1.4, 0.85);
+  enemy('shellbug', 238.5, 3);
+  fill(244, 249, 6, 7, TILE.CAVE);
+  pearl(246.5, 8.0, 2);
+  bloom(242, 3);
+  enemy('petalmoth', 256, 8.0, { amp: 0.8, spd: 1.4 });
+  L.checkpoints.push({ x: 262.5, y: 3, id: 2 });
+  gemArc(258, 4, 4.6, 0.7);
 
-  // ----- Puffsky Rise -----
-  ground(214, 228, 3);
-  fill(229, 240, 2, 3, TILE.CLOUD);
-  fill(242, 254, 2, 3, TILE.CLOUD);
-  fill(256, 268, 3, 4, TILE.CLOUD);
-  fill(270, 282, 2, 3, TILE.CLOUD);
-  fill(284, 294, 2, 3, TILE.CLOUD);
-  gem(233, 4.4); gem(247, 4.4); gem(261, 5.4); gem(276, 4.4);
-  enemy('petalmoth', 247, 6.6, { amp: 0.6, spd: 1.3 });
-  spin(250, 5.2, 2.8, 0.8);
-  mover(273, 4.4, 2.2, 'x', 1.4, 0.7);
-  enemy('wobblin', 261.4, 4);
-  fill(266, 270, 9, 10, TILE.CLOUD);
-  pearl(268, 10.6, 2);
-  bloom(264, 3);
-  enemy('petalmoth', 278, 6.5, { amp: 0.5, spd: 1.5 });
-  spin(288, 5.0, 2.6, -0.85);
-  ground(294, 328, 3);
-  L.checkpoints.push({ x: 216.5, y: 3, id: 3 });
-  L.checkpoints.push({ x: 296.5, y: 3, id: 4 });
+  // 7. Moving-platform finale. Islands and ferries, with low catch clouds so a miss is recoverable.
+  ground(268, 280, 3);
+  fill(283, 287, 3, 4, TILE.CLOUD);
+  mover(289, 4.7, 2.8, 'x', 1.5, 0.62);
+  fill(296, 301, 4, 5, TILE.GROUND);
+  gemArc(284, 5, 5.6, 1.1);
+  mover(304, 5.3, 2.6, 'y', 1.05, 0.7, 0.4);
+  enemy('petalmoth', 308, 8.2, { amp: 0.6, spd: 1.2 });
+  fill(311, 316, 3, 4, TILE.CLOUD);
+  gemArc(312, 4, 5.4, 0.9);
+  mover(319, 4.9, 2.8, 'x', 1.35, 0.58, 0.8);
+  fill(326, 331, 4, 5, TILE.GROUND);
+  enemy('wobblin', 328.4, 5);
+  gem(327.2, 6.4); gem(329.6, 6.4);
+  mover(334, 5.1, 2.6, 'y', 0.9, 0.66, 0.2);
+  fill(340, 346, 3, 4, TILE.CLOUD);
+  gemArc(340, 4, 5.5, 0.8);
+  fill(286, 290, 1, 2, TILE.CLOUD);
+  fill(302, 306, 1, 2, TILE.CLOUD);
+  fill(317, 321, 1, 2, TILE.CLOUD);
+  fill(332, 336, 1, 2, TILE.CLOUD);
+  ground(346, 400, 3);
+  L.checkpoints.push({ x: 352.5, y: 3, id: 3 });
 
-  // ----- Goal hill -----
-  enemy('shellbug', 302.4, 3);
-  enemy('wobblin', 307.2, 3);
-  gemArc(300, 6, 4.6, 1.0);
-  gift(309, 6, 'gem');
-  fill(312, 315, 5, 6, TILE.CLOUD);
-  gem(313.5, 7.2);
+  // 8. Goal hill
+  ground(400, 448, 3);
+  fill(422, 440, 3, 5, TILE.GROUND);
+  fill(426, 438, 5, 6, TILE.GROUND);
+  enemy('shellbug', 408.5, 3);
+  enemy('wobblin', 416.2, 3);
+  gemArc(404, 6, 4.6, 1.0);
+  gift(418, 6, 'gem');
 
-  // decorations kept off the walking lane
+  decorate(L);
+  return L;
+}
+
+function decoSafe(L) {
+  L.deco.push({ kind: 'sign', x: 5.2, y: 3, s: 1 });
+}
+
+function decorate(L) {
   const deco = (kind, x, y, s = 1) => L.deco.push({ kind, x, y, s });
-  for (let x = 2; x < 326; x += 2) {
+  for (let x = 2; x < 446; x += 3) {
     const top = surfaceTop(L, x);
     if (top <= 0) continue;
-    if (x > 154 && x < 214) {
-      if (x % 4 === 2) deco('crystal', x + 0.35, top, 0.85 + (x % 5) * 0.06);
+    if (x >= 186 && x < 268) {
+      if (x % 4 === 2) deco('crystal', x + 0.3, top, 0.9);
+      if (x % 8 === 0) deco('lantern', x + 0.5, top, 1);
       continue;
     }
-    if (x > 214 && x < 294) continue;
-    if (x % 8 === 2) deco('bush', x + 0.25, top, 0.95 + (x % 4) * 0.06);
-    else if (x % 8 === 4) deco('flower', x + 0.45, top, 0.9);
-    else if (x % 8 === 6) deco('tuft', x + 0.2, top, 1);
-    if (x % 14 === 0) deco('fence', x + 0.2, top, 1);
+    if (x >= 280 && x < 346) continue;
+    if (x % 8 === 2) deco('bush', x + 0.2, top, 1);
+    else if (x % 8 === 4) deco('flower', x + 0.4, top, 0.95);
+    else if (x % 8 === 6) deco('tuft', x + 0.15, top, 1);
+    if (x % 12 === 0) deco('fence', x + 0.2, top, 1);
+    if (x % 16 === 6) deco('butterfly', x + 0.5, top + 1.4, 1);
   }
-  deco('tree', 8, 3, 1.15);
-  deco('tree', 28, 3, 0.95);
-  deco('tree', 46, 3, 1.0);
-  deco('tree', 72, 3, 1.1);
-  deco('tree', 90, 3, 1.2);
-  deco('tree', 132, 3, 1.0);
-  deco('tree', 150, 3, 1.05);
-  deco('tree', 300, 3, 1.1);
-  deco('tree', 318, 3, 0.95);
-  deco('sign', 5.2, 3, 1);
-  deco('sign', 86, 3, 1);
-  deco('sign', 148, 3, 1);
-  deco('sign', 298, 3, 1);
-
-  return L;
+  [8, 26, 44, 64, 110, 140, 350, 372, 410, 428].forEach((x, i) => {
+    const top = surfaceTop(L, x);
+    if (top > 0) deco('tree', x, top, 0.95 + (i % 3) * 0.08);
+  });
+  deco('sign', 42, 3, 1);
+  deco('sign', 140, 3, 1);
+  deco('sign', 348, 3, 1);
 }
 
 export function surfaceTop(L, x) {
   const tx = Math.max(0, Math.min(L.W - 1, Math.floor(x)));
   for (let y = L.H - 1; y >= 0; y--) {
     const v = L.t[y * L.W + tx];
-    if (v === TILE.GROUND || v === TILE.CAVE || v === TILE.CLOUD || v === TILE.BLOOM || v === TILE.SLOPE_R || v === TILE.SLOPE_L) return y + 1;
+    if (v === TILE.GROUND || v === TILE.CAVE || v === TILE.CLOUD || v === TILE.BLOOM || v === TILE.BRICK || v === TILE.SLOPE_R || v === TILE.SLOPE_L) return y + 1;
   }
   return 0;
 }

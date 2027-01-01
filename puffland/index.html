@@ -23,7 +23,7 @@
 <div id="title" class="screen">
   <div class="logo">Puffland</div>
   <div class="sub">Run, bounce and ring the Sun Bell across Dewdrop Meadow.</div>
-  <div class="ver" id="ver">v1.0</div>
+  <div class="ver" id="ver">v1.1</div>
   <div class="tbtns">
     <button class="btn" id="bPlay">▶ Play</button>
     <button class="btn sky" id="bSettings">Settings</button>
@@ -40,13 +40,15 @@
 
 <div id="hud">
   <div class="pill" id="hLeft"><span id="hLives">♥ 5</span> &nbsp; <span id="hGems">◆ 0</span></div>
-  <div class="pill" id="hRight"><span id="hScore">0</span> &nbsp; <span id="hTime">400</span></div>
+  <div class="pill" id="hRight"><span class="lab">SCORE</span> <span id="hScore">0</span> &nbsp; <span class="lab">TIME</span> <span id="hTime">400</span></div>
   <button id="pauseBtn" aria-label="Pause">II</button>
 </div>
 
 <div id="touch">
+  <div id="zoneL" class="zone"></div>
+  <div id="zoneR" class="zone"></div>
   <div id="stick"><div id="knob"></div></div>
-  <div class="tb" id="bRun">RUN</div>
+  <div class="tb" id="bRun">ACT</div>
   <div class="tb" id="bDown">▼</div>
   <div class="tb" id="bJump">JUMP</div>
 </div>
@@ -70,9 +72,18 @@
   <button class="tg on" data-k="shake"><span>Screen shake<small style="display:block;font-weight:600;opacity:.7">Heavy landings and pounds</small></span><span class="s">On</span></button>
   <button class="tg on" data-k="powerup"><span>Balloon Puff<small style="display:block;font-weight:600;opacity:.7">Float and glide power-up</small></span><span class="s">On</span></button>
   <button class="tg on" data-k="timer"><span>Timer<small style="display:block;font-weight:600;opacity:.7">400-count clock</small></span><span class="s">On</span></button>
-  <button class="tg" data-k="touch"><span>Touch controls<small style="display:block;font-weight:600;opacity:.7">On-screen stick and buttons</small></span><span class="s">Off</span></button>
+  <button class="tg" data-k="touch"><span>Touch controls<small style="display:block;font-weight:600;opacity:.7">On-screen buttons</small></span><span class="s">Off</span></button>
+  <button class="tg on" data-k="feel"><span>Tight platforming<small style="display:block;font-weight:600;opacity:.7">v1.1 jump, skid, wall jump and pound</small></span><span class="s">On</span></button>
+  <button class="tg on" data-k="level2"><span>New course<small style="display:block;font-weight:600;opacity:.7">Off plays the v1.0 meadow</small></span><span class="s">On</span></button>
+  <button class="tg on" data-k="gfx"><span>Polished graphics<small style="display:block;font-weight:600;opacity:.7">v1.1 lighting and materials</small></span><span class="s">On</span></button>
+  <button class="tg on" data-k="painted"><span>Painted backgrounds<small style="display:block;font-weight:600;opacity:.7">Sky, hills, cave art and tiled ground</small></span><span class="s">On</span></button>
+  <button class="tg on" data-k="touch2"><span>Thumb zones<small style="display:block;font-weight:600;opacity:.7">Large left and right move zones</small></span><span class="s">On</span></button>
+  <button class="tg on" data-k="camera2"><span>Steady camera<small style="display:block;font-weight:600;opacity:.7">Look-ahead and landing follow</small></span><span class="s">On</span></button>
+  <button class="tg on" data-k="juice2"><span>Hit-stop and chains<small style="display:block;font-weight:600;opacity:.7">Stomp pause and rising gem chimes</small></span><span class="s">On</span></button>
+  <button class="tg" data-k="autorun"><span>Auto-run<small style="display:block;font-weight:600;opacity:.7">Always run while moving</small></span><span class="s">Off</span></button>
+  <button class="tg" data-k="stick"><span>Classic stick<small style="display:block;font-weight:600;opacity:.7">Use the stick instead of thumb zones</small></span><span class="s">Off</span></button>
   <h2 style="font-size:20px;margin-top:10px">Older versions</h2>
-  <p class="older">No older versions yet.</p>
+  <p class="older"><a href="../puffland-v1.0/">v1.0 · first meadow build</a></p>
   <div style="text-align:center;margin-top:10px"><button class="btn" id="sBack">Back</button></div>
 </div></div>
 

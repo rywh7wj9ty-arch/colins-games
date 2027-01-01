@@ -1,16 +1,18 @@
 // Puffland v1.0 — boot, input, UI, loop, PWA.
 import { buildLevel } from './level.js';
+import { buildLevel as buildLevelV10 } from './level_v10.js';
 import { createSim, STEP } from './sim.js';
 import { createRenderer } from './render.js';
 import * as A from './audio.js';
 
-const VERSION = 'v1.0';
+const VERSION = 'v1.1';
 const $ = id => document.getElementById(id);
 const SKEY = 'puffland.save.v1';
 
 const save = Object.assign({
   music: 0.7, sfx: 0.85, bright: 1,
   juice: true, shake: true, powerup: true, timer: true, touch: null, a2hsX: false,
+  feel: true, level2: true, gfx: true, painted: true, touch2: true, camera2: true, juice2: true, autorun: false, stick: false,
   st: { playTime: 0, jumps: 0, coins: 0, stomps: 0, deaths: 0, bestTime: 0, clears: 0, plays: 0 },
 }, (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { return {}; } })());
 save.st = Object.assign({ playTime: 0, jumps: 0, coins: 0, stomps: 0, deaths: 0, bestTime: 0, clears: 0, plays: 0 }, save.st);
@@ -23,8 +25,11 @@ document.body.classList.toggle('touchui', !!save.touch);
 let level = buildLevel();
 let sim = createSim(level, { feat: save });
 const R = createRenderer($('game'));
-R.buildWorld(level);
 R.setBright(save.bright);
+R.ready.then(() => {
+  R.setPainted(save.painted !== false);
+  R.buildWorld(level);
+});
 
 const keys = new Set();
 const touch = { x: 0, jump: false, run: false, down: false, jumpPressed: false, downPressed: false };
@@ -43,12 +48,17 @@ function banner(msg, t = 1.6) {
 }
 
 function feat() {
-  return { juice: save.juice, shake: save.shake, powerup: save.powerup, timer: save.timer };
+  return {
+    juice: save.juice, shake: save.shake, powerup: save.powerup, timer: save.timer,
+    feel: save.feel, level2: save.level2, gfx: save.gfx, painted: save.painted, touch2: save.touch2,
+    camera2: save.camera2, juice2: save.juice2, autorun: save.autorun,
+  };
 }
 
 function resetRun() {
-  level = buildLevel();
+  level = save.level2 ? buildLevel() : buildLevelV10();
   sim = createSim(level, { feat: feat() });
+  R.setPainted(save.painted !== false);
   R.buildWorld(level);
 }
 
@@ -103,6 +113,7 @@ function gatherInput() {
   if (keys.has('ArrowRight') || keys.has('KeyD')) x += 1;
   if (keys.has('Space') || keys.has('KeyZ') || keys.has('KeyK')) jump = true;
   if (keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('KeyX') || keys.has('KeyJ')) run = true;
+  if (save.autorun && x !== 0) run = true;
   if (keys.has('ArrowDown') || keys.has('KeyS')) down = true;
   x += touch.x; jump = jump || touch.jump; run = run || touch.run; down = down || touch.down;
   if (pad) {
@@ -199,7 +210,9 @@ function wire() {
     btn.onclick = () => {
       const k = btn.dataset.k; save[k] = !save[k]; persist(); applySettingsUI();
       if (k === 'touch') document.body.classList.toggle('touchui', !!save.touch);
+      if (k === 'stick') document.body.classList.toggle('stick', !!save.stick);
       if (sim) Object.assign(sim.feat, feat());
+      if (k === 'painted') R.setPainted(!!save.painted);
     };
   });
 
@@ -236,6 +249,15 @@ function wire() {
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
   };
   hold('bJump', 'jump'); hold('bRun', 'run'); hold('bDown', 'down');
+  document.body.classList.toggle('stick', !!save.stick);
+  const zones = { L: 0, R: 0 };
+  function bindZone(id, dir) {
+    const el = $(id);
+    el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); zones[dir] = 1; touch.x = zones.R - zones.L; if (e.offsetY > el.clientHeight * 0.72) touch.down = true; A.unlock(); });
+    el.addEventListener('pointerup', () => { zones[dir] = 0; touch.x = zones.R - zones.L; touch.down = false; });
+    el.addEventListener('pointercancel', () => { zones[dir] = 0; touch.x = zones.R - zones.L; touch.down = false; });
+  }
+  bindZone('zoneL', 'L'); bindZone('zoneR', 'R');
 
   const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
@@ -290,18 +312,20 @@ function frame(now) {
     if (R.setQuality) R.setQuality(fpsAvg < 12);
   }
 
-  if (mode === 'play') {
+  if (mode === 'play' && !(window.PUFF && window.PUFF.frozen)) {
     acc += raw; let n = 0;
     const input = gatherInput();
     while (acc >= STEP && n < 28) {
       acc -= STEP; n++;
-      const evs = sim.step(STEP, input);
+      const evs = sim.step(STEP, n === 1 ? input : Object.assign({}, input, { jumpPressed: false, downPressed: false, actionPressed: false }));
       if (evs.length) onEvents(evs);
       save.st.playTime += STEP;
       if (sim.G.mode !== 'play' && sim.G.mode !== 'dead' && sim.G.mode !== 'goal') break;
     }
     if (n >= 28) acc = 0;
     A.setCave(sim.G.section === 'grotto');
+    hud();
+  } else if (mode === 'play') {
     hud();
   } else if (mode === 'title') {
     // idle camera drift
@@ -316,7 +340,11 @@ wire();
 applySettingsUI();
 show('title');
 $('ver').textContent = VERSION;
-$('load').style.display = 'none';
+let artReady = false;
+R.ready.then(() => {
+  artReady = true;
+  $('load').style.display = 'none';
+});
 window.__booted = true;
 requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
 if ('serviceWorker' in navigator && !/nosw/.test(location.search)) {
@@ -332,6 +360,15 @@ window.PUFF = {
   enableBot: (on = true) => { botOn = !!on; },
   showSettings: () => { overlayFrom = mode; show('settings'); applySettingsUI(); },
   showStats: () => { overlayFrom = mode; fillStats(); show('stats'); },
-  simOnce: (n = 1) => { for (let i = 0; i < n; i++) sim.step(STEP, sim.botInput()); },
+  frozen: false,
+  simOnce: (n = 1) => {
+    for (let i = 0; i < n; i++) {
+      const evs = sim.step(STEP, sim.botInput());
+      if (evs.length) onEvents(evs);
+    }
+    hud();
+  },
   closeup: (on = true) => { if (R.setCloseup) R.setCloseup(on); },
+  get artReady() { return artReady; },
+  ensureCave: () => { if (R.ensureCaveArt) R.ensureCaveArt(); },
 };

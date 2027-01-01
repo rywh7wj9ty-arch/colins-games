@@ -1,0 +1,16 @@
+{
+  "name": "Puffland v1.0",
+  "short_name": "Puffland 1.0",
+  "description": "Puffland v1.0, the first Dewdrop Meadow build.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#7fd4ff",
+  "theme_color": "#6ec8ff",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
