@@ -123,7 +123,7 @@ export function sfx(name, p = 0) {
     case 'pound': tone(t, 180, 0.16, 'sawtooth', 0.12, B, { slide: 60, lp: 1400 }); noise(t, 0.1, 0.16, B, 200, 1800); break;
     case 'land': noise(t, 0.05, 0.07 * Math.min(1.4, p), B, 180, 1400); break;
     case 'skid': noise(t, 0.08, 0.08, B, 800, 3200); break;
-    case 'gem': { const f = 1240 * Math.pow(2, Math.min(p, 8) / 28); tone(t, f, 0.06, 'square', 0.07, B); tone(t + 0.05, f * 1.33, 0.2, 'sine', 0.08, B); break; }
+    case 'gem': { const f = 880 * Math.pow(2, Math.min(p, 12) / 12); tone(t, f, 0.07, 'triangle', 0.08, B); tone(t + 0.045, f * 1.5, 0.16, 'sine', 0.07, B); break; }
     case 'pearl': [0, 4, 7, 12, 16, 19].forEach((n, i) => tone(t + i * 0.06, N(76 + n), 0.28, 'sine', 0.09, B)); break;
     case 'stomp': tone(t, 240, 0.11, 'square', 0.14, B, { slide: 90, lp: 1600 }); noise(t, 0.07, 0.16, B, 500, 2800); break;
     case 'kick': tone(t, 520, 0.08, 'square', 0.12, B, { slide: 220 }); break;

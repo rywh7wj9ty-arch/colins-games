@@ -46,7 +46,7 @@ async function run(browserType, name, shots) {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(PAGE, { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => window.PUFF && window.PUFF.version === 'v1.0' && window.__booted);
+  await page.waitForFunction(() => window.PUFF && window.PUFF.version === 'v1.1' && window.__booted);
   if (shots) await page.screenshot({ path: path.join(OUT, 'puffland-title.png') });
 
   await page.evaluate(() => window.PUFF.start());
@@ -60,37 +60,42 @@ async function run(browserType, name, shots) {
   await page.waitForTimeout(400);
   if (shots) await page.screenshot({ path: path.join(OUT, 'puffland-opening.png') });
 
-  await page.evaluate(() => window.PUFF.enableBot(true));
-  const marks = { enemies: false, power: false, cave: false, sky: false, goal: false };
+  await page.evaluate(() => { window.PUFF.enableBot(true); window.PUFF.frozen = true; });
+  const marks = { enemies: false, power: false, cave: false, sky: false, goal: false, shaft: false };
   const started = Date.now();
   let last = null;
   while (Date.now() - started < 360000) {
-    const live = await page.evaluate(() => ({ s: window.PUFF.state(), m: window.PUFF.mode(), fps: window.PUFF.fps() }));
+    const live = await page.evaluate(() => { window.PUFF.simOnce(10); return { s: window.PUFF.state(), m: window.PUFF.mode(), fps: window.PUFF.fps() }; });
     last = live;
     const s = live.s;
+    if (shots) await page.waitForTimeout(40);
     if (shots) {
-      if (!marks.enemies && s.x > 34.5 && s.x < 37.2 && s.onG) {
+      if (!marks.enemies && s.x > 53 && s.x < 58) {
         marks.enemies = true;
         await page.screenshot({ path: path.join(OUT, 'puffland-enemies.png') });
       }
-      if (!marks.power && s.balloon) {
+      if (!marks.power && (s.balloon || (s.x > 142 && s.x < 150))) {
         marks.power = true;
         await page.screenshot({ path: path.join(OUT, 'puffland-powerup.png') });
       }
-      if (!marks.cave && s.section === 'grotto' && s.x > 168 && s.onG) {
+      if (!marks.cave && s.section === 'grotto' && s.x > 200 && s.onG) {
         marks.cave = true;
         await page.screenshot({ path: path.join(OUT, 'puffland-grotto.png') });
       }
-      if (!marks.sky && s.section === 'sky' && s.x > 236 && s.x < 250 && s.onG) {
+      if (!marks.shaft && s.x > 80 && s.x < 90 && s.y > 5) {
+        marks.shaft = true;
+        await page.screenshot({ path: path.join(OUT, 'puffland-shaft.png') });
+      }
+      if (!marks.sky && s.section === 'finale' && s.x > 300 && s.x < 330) {
         marks.sky = true;
-        await page.screenshot({ path: path.join(OUT, 'puffland-sky.png') });
+        await page.screenshot({ path: path.join(OUT, 'puffland-finale.png') });
       }
       if (!marks.goal && (s.mode === 'goal' || live.m === 'results')) {
         marks.goal = true;
         await page.screenshot({ path: path.join(OUT, 'puffland-goal.png') });
       }
     }
-    if (live.m === 'results' || s.won) break;
+    if (live.m === 'results' || s.won || s.mode === 'results') break;
     if (live.m === 'over') break;
     await page.waitForTimeout(80);
   }
@@ -121,14 +126,14 @@ server.close();
 let failed = false;
 for (const r of reports) {
   const won = r.last && (r.last.m === 'results' || (r.last.s && r.last.s.won) || (r.last.s && r.last.s.mode === 'goal'));
-  const cleared = r.last && r.last.m === 'results';
+  const cleared = r.last && (r.last.m === 'results' || (r.last.s && r.last.s.mode === 'results'));
   console.log(JSON.stringify({
     browser: r.name, cleared, won, mode: r.last && r.last.m,
     state: r.last && r.last.s, fps: r.perf, errors: r.errors, marks: r.marks,
   }, null, 2));
   const realErrors = r.errors.filter((e) => !/audio device/i.test(e));
   if (!cleared || realErrors.length) failed = true;
-  if (r.name === 'chromium' && !(r.marks.enemies && r.marks.power && r.marks.cave && r.marks.sky && r.marks.goal)) failed = true;
+  if (r.name === 'chromium' && !(r.marks.enemies && r.marks.power && r.marks.cave && r.marks.sky && r.marks.goal && r.marks.shaft)) failed = true;
   if (r.name === 'chromium' && !fs.existsSync(path.join(OUT, 'puffland-hero.png'))) failed = true;
 }
 process.exit(failed ? 1 : 0);

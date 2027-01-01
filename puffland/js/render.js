@@ -94,7 +94,7 @@ export function createRenderer(host) {
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffe0b0, 2.85);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.mapSize.set(512, 512);
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.025;
   sun.shadow.radius = 2.8;
@@ -218,7 +218,7 @@ export function createRenderer(host) {
       mesh.setMatrixAt(i, m4);
       if (colorFn) { col.set(colorFn(it, i)); mesh.setColorAt(i, col); }
     });
-    mesh.castShadow = true;
+    mesh.castShadow = false;
     mesh.receiveShadow = true;
     world.add(mesh);
     return mesh;
@@ -566,7 +566,7 @@ export function createRenderer(host) {
 
   function resize() {
     const w = innerWidth, h = innerHeight;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     camera.aspect = w / Math.max(1, h);
@@ -725,9 +725,12 @@ export function createRenderer(host) {
       if (near && Math.random() < 0.1) burst(d.x, d.y + 0.45, 1, 0xfff4c8, 1.5);
     });
 
-    const look = P.face * 3.6;
-    camX = lerp(camX, P.x + look, 1 - Math.pow(0.0008, dt));
-    camY = lerp(camY, clamp(P.y + 3.15, 5.6, 10.2), 1 - Math.pow(0.002, dt));
+    const look = P.face * (sim.feat.camera2 ? 4.2 : 3.6);
+    camX = lerp(camX, P.x + look, 1 - Math.pow(sim.feat.camera2 ? 0.0004 : 0.0008, dt));
+    const wantY = clamp(P.y + 3.15, 5.6, 10.2);
+    if (!sim.feat.camera2 || P.onG || Math.abs(wantY - camY) > 2.4) {
+      camY = lerp(camY, wantY, 1 - Math.pow(0.002, dt));
+    }
     const shake = sim.feat.shake ? G.shake : 0;
     if (closeup) {
       camera.position.set(P.x + 2.1, P.y + 1.35, 6.4);
@@ -744,7 +747,7 @@ export function createRenderer(host) {
     rim.position.set((title ? 7 : camX) + 3, 5, -7);
 
     const caveTarget = G.section === 'grotto' ? 1 : 0;
-    const skyTarget = G.section === 'sky' ? 1 : 0;
+    const skyTarget = (G.section === 'sky' || G.section === 'finale') ? 1 : 0;
     caveK = lerp(caveK, caveTarget, dt * 2.2);
     skyK = lerp(skyK, skyTarget, dt * 2.2);
     if (caveK > 0.55) scene.background = skyGrotto;

@@ -1,7 +1,7 @@
-var V = "puffland-v12-20270101";
+var V = "puffland-v13-20270101";
 var FILES = [
   "./", "index.html", "style.css", "manifest.webmanifest",
-  "js/level.js", "js/sim.js", "js/audio.js", "js/render.js", "js/game.js",
+  "js/level.js", "js/level_v10.js", "js/sim.js", "js/audio.js", "js/render.js", "js/game.js", "fredoka.ttf",
   "vendor/three/three.module.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
   "icons/apple-touch-icon.png", "icons/favicon-32.png"
