@@ -1,5 +1,5 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #7fd4ff; font-family: "Avenir Next", "Nunito", "Segoe UI", system-ui, sans-serif; color: #234066; touch-action: none; overscroll-behavior: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #2b8ef5; font-family: "Avenir Next", "Nunito", "Segoe UI", system-ui, sans-serif; color: #234066; touch-action: none; overscroll-behavior: none; }
 #game { position: fixed; inset: 0; }
 #game canvas { display: block; width: 100%; height: 100%; }
 #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 4; }

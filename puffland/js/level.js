@@ -157,24 +157,32 @@ export function buildLevel() {
 
   // decorations kept off the walking lane
   const deco = (kind, x, y, s = 1) => L.deco.push({ kind, x, y, s });
-  for (let x = 2; x < 326; x += 3) {
+  for (let x = 2; x < 326; x += 2) {
     const top = surfaceTop(L, x);
     if (top <= 0) continue;
     if (x > 154 && x < 214) {
-      if (x % 6 === 2) deco('crystal', x + 0.4, top, 0.8 + (x % 5) * 0.05);
+      if (x % 4 === 2) deco('crystal', x + 0.35, top, 0.85 + (x % 5) * 0.06);
       continue;
     }
-    if (x > 214 && x < 292) continue;
-    if (x % 9 === 2) deco('bush', x + 0.3, top, 0.9 + (x % 4) * 0.08);
-    else if (x % 9 === 5) deco('flower', x + 0.6, top, 0.85);
-    else if (x % 12 === 8) deco('tuft', x + 0.2, top, 1);
+    if (x > 214 && x < 294) continue;
+    if (x % 8 === 2) deco('bush', x + 0.25, top, 0.95 + (x % 4) * 0.06);
+    else if (x % 8 === 4) deco('flower', x + 0.45, top, 0.9);
+    else if (x % 8 === 6) deco('tuft', x + 0.2, top, 1);
+    if (x % 14 === 0) deco('fence', x + 0.2, top, 1);
   }
   deco('tree', 8, 3, 1.15);
+  deco('tree', 28, 3, 0.95);
   deco('tree', 46, 3, 1.0);
+  deco('tree', 72, 3, 1.1);
   deco('tree', 90, 3, 1.2);
+  deco('tree', 132, 3, 1.0);
   deco('tree', 150, 3, 1.05);
   deco('tree', 300, 3, 1.1);
+  deco('tree', 318, 3, 0.95);
   deco('sign', 5.2, 3, 1);
+  deco('sign', 86, 3, 1);
+  deco('sign', 148, 3, 1);
+  deco('sign', 298, 3, 1);
 
   return L;
 }

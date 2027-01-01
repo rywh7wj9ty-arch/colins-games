@@ -13,7 +13,7 @@ export function createSim(level, opts = {}) {
     x: L.start.x, y: L.start.y, vx: 0, vy: 0, w: 0.7, h: 0.92,
     face: 1, onG: false, coyote: 0, buf: 0, jumpHeld: false, cut: false,
     wall: 0, wallT: 0, pound: false, skid: 0, squash: 0, stretch: 0,
-    inv: 0, balloon: false, floatT: 0, blink: 2.2, look: 0, hurtFace: 0,
+    inv: 0, balloon: false, floatT: 0, blink: 2.2, look: 0, hurtFace: 0, flip: 0,
     run: 0, dead: false, riding: null,
   };
 
@@ -282,7 +282,7 @@ export function createSim(level, opts = {}) {
       P.cut = false; P.stretch = 0.28; G.jumps++; emit('jump'); spawnDust(P.x, P.y, 4);
     } else if (P.buf > 0 && P.wall !== 0 && !P.onG) {
       P.vy = 14.4; P.vx = -P.wall * 8.2; P.face = -P.wall; P.buf = 0; P.wall = 0;
-      P.stretch = 0.24; G.jumps++; emit('wall'); spawnDust(P.x, P.y + 0.3, 4);
+      P.stretch = 0.24; P.flip = 0.42; G.jumps++; emit('wall'); spawnDust(P.x, P.y + 0.3, 4);
     }
 
     if (!P.jumpHeld && P.vy > 4 && !P.cut && !P.pound) { P.vy *= 0.52; P.cut = true; }
@@ -414,6 +414,7 @@ export function createSim(level, opts = {}) {
     P.look += ((P.face * 0.08) - P.look) * Math.min(1, dt * 8);
     P.blink -= dt; if (P.blink < -0.12) P.blink = 2.1 + Math.random() * 1.6;
     if (P.hurtFace > 0) P.hurtFace -= dt;
+    if (P.flip > 0) P.flip -= dt;
     if (P.inv > 0) P.inv -= dt;
     P.squash += (0 - P.squash) * Math.min(1, dt * 10);
     P.stretch += (0 - P.stretch) * Math.min(1, dt * 8);

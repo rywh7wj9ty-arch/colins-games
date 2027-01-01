@@ -287,20 +287,20 @@ function frame(now) {
   frames++; fpsT += raw;
   if (fpsT >= 0.5) {
     fpsAvg = frames / fpsT; frames = 0; fpsT = 0;
-    if (R.setQuality) R.setQuality(fpsAvg < 42);
+    if (R.setQuality) R.setQuality(fpsAvg < 12);
   }
 
   if (mode === 'play') {
     acc += raw; let n = 0;
     const input = gatherInput();
-    while (acc >= STEP && n < 10) {
+    while (acc >= STEP && n < 28) {
       acc -= STEP; n++;
       const evs = sim.step(STEP, input);
       if (evs.length) onEvents(evs);
       save.st.playTime += STEP;
       if (sim.G.mode !== 'play' && sim.G.mode !== 'dead' && sim.G.mode !== 'goal') break;
     }
-    if (n >= 10) acc = 0;
+    if (n >= 28) acc = 0;
     A.setCave(sim.G.section === 'grotto');
     hud();
   } else if (mode === 'title') {
@@ -308,7 +308,7 @@ function frame(now) {
     sim.P.x = 6 + Math.sin(rtime * 0.25) * 1.2;
   }
 
-  R.sync(sim, raw, rtime);
+  R.sync(sim, raw, rtime, mode);
   R.render();
 }
 
@@ -333,4 +333,5 @@ window.PUFF = {
   showSettings: () => { overlayFrom = mode; show('settings'); applySettingsUI(); },
   showStats: () => { overlayFrom = mode; fillStats(); show('stats'); },
   simOnce: (n = 1) => { for (let i = 0; i < n; i++) sim.step(STEP, sim.botInput()); },
+  closeup: (on = true) => { if (R.setCloseup) R.setCloseup(on); },
 };

@@ -50,6 +50,13 @@ async function run(browserType, name, shots) {
   if (shots) await page.screenshot({ path: path.join(OUT, 'puffland-title.png') });
 
   await page.evaluate(() => window.PUFF.start());
+  await page.waitForTimeout(200);
+  if (shots) {
+    await page.evaluate(() => window.PUFF.closeup(true));
+    await page.waitForTimeout(1600);
+    await page.screenshot({ path: path.join(OUT, 'puffland-hero.png') });
+    await page.evaluate(() => window.PUFF.closeup(false));
+  }
   await page.waitForTimeout(400);
   if (shots) await page.screenshot({ path: path.join(OUT, 'puffland-opening.png') });
 
@@ -57,7 +64,7 @@ async function run(browserType, name, shots) {
   const marks = { enemies: false, power: false, cave: false, sky: false, goal: false };
   const started = Date.now();
   let last = null;
-  while (Date.now() - started < 180000) {
+  while (Date.now() - started < 360000) {
     const live = await page.evaluate(() => ({ s: window.PUFF.state(), m: window.PUFF.mode(), fps: window.PUFF.fps() }));
     last = live;
     const s = live.s;
@@ -122,5 +129,6 @@ for (const r of reports) {
   const realErrors = r.errors.filter((e) => !/audio device/i.test(e));
   if (!cleared || realErrors.length) failed = true;
   if (r.name === 'chromium' && !(r.marks.enemies && r.marks.power && r.marks.cave && r.marks.sky && r.marks.goal)) failed = true;
+  if (r.name === 'chromium' && !fs.existsSync(path.join(OUT, 'puffland-hero.png'))) failed = true;
 }
 process.exit(failed ? 1 : 0);

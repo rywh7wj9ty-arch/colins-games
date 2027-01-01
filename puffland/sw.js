@@ -1,4 +1,4 @@
-var V = "puffland-v10-20270101";
+var V = "puffland-v12-20270101";
 var FILES = [
   "./", "index.html", "style.css", "manifest.webmanifest",
   "js/level.js", "js/sim.js", "js/audio.js", "js/render.js", "js/game.js",
