@@ -12,7 +12,7 @@ const SKEY = 'puffland.save.v1';
 const save = Object.assign({
   music: 0.7, sfx: 0.85, bright: 1,
   juice: true, shake: true, powerup: true, timer: true, touch: null, a2hsX: false,
-  feel: true, level2: true, gfx: true, touch2: true, camera2: true, juice2: true, autorun: false, stick: false,
+  feel: true, level2: true, gfx: true, painted: true, touch2: true, camera2: true, juice2: true, autorun: false, stick: false,
   st: { playTime: 0, jumps: 0, coins: 0, stomps: 0, deaths: 0, bestTime: 0, clears: 0, plays: 0 },
 }, (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { return {}; } })());
 save.st = Object.assign({ playTime: 0, jumps: 0, coins: 0, stomps: 0, deaths: 0, bestTime: 0, clears: 0, plays: 0 }, save.st);
@@ -25,8 +25,11 @@ document.body.classList.toggle('touchui', !!save.touch);
 let level = buildLevel();
 let sim = createSim(level, { feat: save });
 const R = createRenderer($('game'));
-R.buildWorld(level);
 R.setBright(save.bright);
+R.ready.then(() => {
+  R.setPainted(save.painted !== false);
+  R.buildWorld(level);
+});
 
 const keys = new Set();
 const touch = { x: 0, jump: false, run: false, down: false, jumpPressed: false, downPressed: false };
@@ -47,7 +50,7 @@ function banner(msg, t = 1.6) {
 function feat() {
   return {
     juice: save.juice, shake: save.shake, powerup: save.powerup, timer: save.timer,
-    feel: save.feel, level2: save.level2, gfx: save.gfx, touch2: save.touch2,
+    feel: save.feel, level2: save.level2, gfx: save.gfx, painted: save.painted, touch2: save.touch2,
     camera2: save.camera2, juice2: save.juice2, autorun: save.autorun,
   };
 }
@@ -55,6 +58,7 @@ function feat() {
 function resetRun() {
   level = save.level2 ? buildLevel() : buildLevelV10();
   sim = createSim(level, { feat: feat() });
+  R.setPainted(save.painted !== false);
   R.buildWorld(level);
 }
 
@@ -208,6 +212,7 @@ function wire() {
       if (k === 'touch') document.body.classList.toggle('touchui', !!save.touch);
       if (k === 'stick') document.body.classList.toggle('stick', !!save.stick);
       if (sim) Object.assign(sim.feat, feat());
+      if (k === 'painted') R.setPainted(!!save.painted);
     };
   });
 
@@ -320,6 +325,8 @@ function frame(now) {
     if (n >= 28) acc = 0;
     A.setCave(sim.G.section === 'grotto');
     hud();
+  } else if (mode === 'play') {
+    hud();
   } else if (mode === 'title') {
     // idle camera drift
     sim.P.x = 6 + Math.sin(rtime * 0.25) * 1.2;
@@ -333,7 +340,11 @@ wire();
 applySettingsUI();
 show('title');
 $('ver').textContent = VERSION;
-$('load').style.display = 'none';
+let artReady = false;
+R.ready.then(() => {
+  artReady = true;
+  $('load').style.display = 'none';
+});
 window.__booted = true;
 requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
 if ('serviceWorker' in navigator && !/nosw/.test(location.search)) {
@@ -350,6 +361,14 @@ window.PUFF = {
   showSettings: () => { overlayFrom = mode; show('settings'); applySettingsUI(); },
   showStats: () => { overlayFrom = mode; fillStats(); show('stats'); },
   frozen: false,
-  simOnce: (n = 1) => { for (let i = 0; i < n; i++) sim.step(STEP, sim.botInput()); },
+  simOnce: (n = 1) => {
+    for (let i = 0; i < n; i++) {
+      const evs = sim.step(STEP, sim.botInput());
+      if (evs.length) onEvents(evs);
+    }
+    hud();
+  },
   closeup: (on = true) => { if (R.setCloseup) R.setCloseup(on); },
+  get artReady() { return artReady; },
+  ensureCave: () => { if (R.ensureCaveArt) R.ensureCaveArt(); },
 };

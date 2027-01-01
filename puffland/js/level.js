@@ -19,14 +19,14 @@ export function buildLevel() {
     gems: [], enemies: [], gifts: [], pearls: [], blooms: [],
     movers: [], spins: [], checkpoints: [], deco: [],
     start: { x: 3.2, y: 3 },
-    goal: { x: 432.2, y: 3, h: 8.2 },
+    goal: { x: 432.2, y: 6, h: 8.2 },
     sections: [
       { id: 'intro', x0: 0, x1: 48, name: 'Dewdrop Meadow' },
       { id: 'stomp', x0: 48, x1: 78, name: 'Bounce Path' },
       { id: 'shaft', x0: 78, x1: 104, name: 'Echo Shaft' },
       { id: 'pound', x0: 104, x1: 138, name: 'Crumb Cellar' },
-      { id: 'float', x0: 138, x1: 186, name: 'Balloon Rise' },
-      { id: 'grotto', x0: 186, x1: 268, name: 'Gleam Grotto' },
+      { id: 'float', x0: 138, x1: 180, name: 'Balloon Rise' },
+      { id: 'grotto', x0: 180, x1: 268, name: 'Gleam Grotto' },
       { id: 'finale', x0: 268, x1: 400, name: 'Skyferry Run' },
       { id: 'goal', x0: 400, x1: 448, name: 'Sun Bell Hill' },
     ],
@@ -96,10 +96,11 @@ export function buildLevel() {
   enemy('petalmoth', 165, 9.2, { amp: 0.7, spd: 1.3 });
   bloom(141, 3);
 
-  // 6. Enclosed cave
-  ground(186, 268, 3, TILE.CAVE);
-  fill(186, 268, 14, 18, TILE.CAVE);
-  fill(186, 190, 8, 14, TILE.CAVE);
+  // 6. Enclosed cave. Ceiling sits inside the camera so no sky leaks through.
+  ground(180, 268, 3, TILE.CAVE);
+  fill(180, 268, 11, 15, TILE.CAVE);
+  fill(186, 189, 8, 11, TILE.CAVE);
+  fill(264, 268, 8, 11, TILE.CAVE);
   fill(196, 200, 3, 6, TILE.CAVE);
   gem(198, 7.1);
   enemy('wobblin', 206.5, 3);
@@ -115,24 +116,38 @@ export function buildLevel() {
   L.checkpoints.push({ x: 262.5, y: 3, id: 2 });
   gemArc(258, 4, 4.6, 0.7);
 
-  // 7. Moving-platform finale, with catch clouds so a miss is not a softlock
-  ground(268, 278, 3);
-  fill(278, 346, 1, 2, TILE.CLOUD);
-  fill(278, 346, 3, 4, TILE.CLOUD);
-  mover(292, 5.4, 2.8, 'x', 1.4, 0.55);
-  mover(318, 5.6, 2.8, 'y', 0.8, 0.6, 0.6);
-  enemy('petalmoth', 308, 8.4, { amp: 0.6, spd: 1.2 });
-  gem(283, 5.3); gem(298.5, 6.3); gem(314, 5.3); gem(333, 6.3);
+  // 7. Moving-platform finale. Islands and ferries, with low catch clouds so a miss is recoverable.
+  ground(268, 280, 3);
+  fill(283, 287, 3, 4, TILE.CLOUD);
+  mover(289, 4.7, 2.8, 'x', 1.5, 0.62);
+  fill(296, 301, 4, 5, TILE.GROUND);
+  gemArc(284, 5, 5.6, 1.1);
+  mover(304, 5.3, 2.6, 'y', 1.05, 0.7, 0.4);
+  enemy('petalmoth', 308, 8.2, { amp: 0.6, spd: 1.2 });
+  fill(311, 316, 3, 4, TILE.CLOUD);
+  gemArc(312, 4, 5.4, 0.9);
+  mover(319, 4.9, 2.8, 'x', 1.35, 0.58, 0.8);
+  fill(326, 331, 4, 5, TILE.GROUND);
+  enemy('wobblin', 328.4, 5);
+  gem(327.2, 6.4); gem(329.6, 6.4);
+  mover(334, 5.1, 2.6, 'y', 0.9, 0.66, 0.2);
+  fill(340, 346, 3, 4, TILE.CLOUD);
+  gemArc(340, 4, 5.5, 0.8);
+  fill(286, 290, 1, 2, TILE.CLOUD);
+  fill(302, 306, 1, 2, TILE.CLOUD);
+  fill(317, 321, 1, 2, TILE.CLOUD);
+  fill(332, 336, 1, 2, TILE.CLOUD);
   ground(346, 400, 3);
   L.checkpoints.push({ x: 352.5, y: 3, id: 3 });
 
-  // 8. Goal
+  // 8. Goal hill
   ground(400, 448, 3);
+  fill(422, 440, 3, 5, TILE.GROUND);
+  fill(426, 438, 5, 6, TILE.GROUND);
   enemy('shellbug', 408.5, 3);
   enemy('wobblin', 416.2, 3);
   gemArc(404, 6, 4.6, 1.0);
-  gift(420, 6, 'gem');
-  fill(424, 428, 5, 6, TILE.CLOUD);
+  gift(418, 6, 'gem');
 
   decorate(L);
   return L;
@@ -152,7 +167,7 @@ function decorate(L) {
       if (x % 8 === 0) deco('lantern', x + 0.5, top, 1);
       continue;
     }
-    if (x >= 268 && x < 346) continue;
+    if (x >= 280 && x < 346) continue;
     if (x % 8 === 2) deco('bush', x + 0.2, top, 1);
     else if (x % 8 === 4) deco('flower', x + 0.4, top, 0.95);
     else if (x % 8 === 6) deco('tuft', x + 0.15, top, 1);

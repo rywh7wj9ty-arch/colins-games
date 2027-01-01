@@ -18,7 +18,7 @@ const port = 8791;
 
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
-  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp',
+  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.ttf': 'font/ttf',
 };
 const server = http.createServer((req, res) => {
   let u = decodeURIComponent(req.url.split('?')[0]);
@@ -46,7 +46,7 @@ async function run(browserType, name, shots) {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(PAGE, { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => window.PUFF && window.PUFF.version === 'v1.1' && window.__booted);
+  await page.waitForFunction(() => window.PUFF && window.PUFF.version === 'v1.1' && window.__booted && window.PUFF.artReady);
   if (shots) await page.screenshot({ path: path.join(OUT, 'puffland-title.png') });
 
   await page.evaluate(() => window.PUFF.start());
@@ -78,16 +78,19 @@ async function run(browserType, name, shots) {
         marks.power = true;
         await page.screenshot({ path: path.join(OUT, 'puffland-powerup.png') });
       }
-      if (!marks.cave && s.section === 'grotto' && s.x > 200 && s.onG) {
+      if (!marks.cave && s.section === 'grotto' && s.x > 228 && s.onG) {
         marks.cave = true;
+        await page.evaluate(() => window.PUFF.ensureCave && window.PUFF.ensureCave());
+        await page.waitForTimeout(1100);
         await page.screenshot({ path: path.join(OUT, 'puffland-grotto.png') });
       }
       if (!marks.shaft && s.x > 80 && s.x < 90 && s.y > 5) {
         marks.shaft = true;
         await page.screenshot({ path: path.join(OUT, 'puffland-shaft.png') });
       }
-      if (!marks.sky && s.section === 'finale' && s.x > 300 && s.x < 330) {
+      if (!marks.sky && s.section === 'finale' && s.x > 312 && s.x < 336) {
         marks.sky = true;
+        await page.waitForTimeout(700);
         await page.screenshot({ path: path.join(OUT, 'puffland-finale.png') });
       }
       if (!marks.goal && (s.mode === 'goal' || live.m === 'results')) {

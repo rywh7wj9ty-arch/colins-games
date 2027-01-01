@@ -524,6 +524,9 @@ export function createSim(level, opts = {}) {
     }
     if (!P.onG && P.vy > 1) input.jump = true;
     if (P.balloon && !P.onG && P.y < 2.4) input.jump = true;
+    if (feat.level2 && P.x > 418 && P.x < 428 && P.y < 5.6 && P.onG) {
+      input.jump = true; input.jumpPressed = true;
+    }
     if (P.x > L.goal.x - 2.4 && P.onG) { input.jump = true; input.jumpPressed = true; }
     if (P.x > L.goal.x - 1.2) input.jump = true;
     return input;
